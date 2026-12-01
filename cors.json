@@ -1,0 +1,14 @@
+[
+  {
+    "origin": ["*"],
+    "method": ["GET", "HEAD"],
+    "responseHeader": [
+      "Range",
+      "Content-Range",
+      "Content-Length",
+      "Accept-Ranges",
+      "Content-Type"
+    ],
+    "maxAgeSeconds": 3600
+  }
+]
