@@ -1008,7 +1008,9 @@
       'use strict';
 
       const CATALOG_ENDPOINT = '/api/catalog';
-      const PDF_PROXY_ENDPOINT = '/api/pdf';
+      const DRIVE_API_BASE = 'https://www.googleapis.com/drive/v3/files';
+      const DRIVE_API_KEY = 'AIzaSyBX95tWE7S6Ffhe5xCbdpGVY9wTjDrkpBE';
+      const PDF_CACHE_NAME = 'tvct-pdf-cache-v1';
       const PDFJS_CDN_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174';
 
       const STORAGE_THEME = 'tvct_theme';
@@ -1059,6 +1061,7 @@
 
       let pdfDoc = null;
       let pdfLoadingTask = null;
+      let activeFetchController = null;
       let totalPages = 0;
       let currentPage = 1;
       let loadSequence = 0;
@@ -1185,7 +1188,8 @@
             fileId,
             title,
             category: String(item.category || '').trim() || 'Tài liệu chung',
-            streamUrl: `${PDF_PROXY_ENDPOINT}?id=${encodeURIComponent(fileId)}`,
+            streamUrl: `${DRIVE_API_BASE}/${encodeURIComponent(fileId)}?alt=media&acknowledgeAbuse=true&key=${encodeURIComponent(DRIVE_API_KEY)}`,
+            metaUrl: `${DRIVE_API_BASE}/${encodeURIComponent(fileId)}?fields=size&key=${encodeURIComponent(DRIVE_API_KEY)}`,
             drivePreviewUrl: `https://drive.google.com/file/d/${fileId}/preview`,
             orderIndex: idx,
           });
@@ -1641,6 +1645,10 @@
       }
 
       async function destroyCurrentPdf() {
+        if (activeFetchController) {
+          try { activeFetchController.abort(); } catch (e) {}
+          activeFetchController = null;
+        }
         cancelAllRenders();
         els.pdfStack.replaceChildren();
         els.singleStage.classList.remove('active');
@@ -1904,6 +1912,119 @@
         }
       }
 
+      function formatMB(bytes) {
+        return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+      }
+
+      async function getCachedPdfBytes(cacheKey) {
+        if (!('caches' in window)) return null;
+        try {
+          const cache = await caches.open(PDF_CACHE_NAME);
+          const match = await cache.match(cacheKey);
+          if (!match) return null;
+          const buf = await match.arrayBuffer();
+          return buf && buf.byteLength > 0 ? new Uint8Array(buf) : null;
+        } catch {
+          return null;
+        }
+      }
+
+      async function saveCachedPdfBytes(cacheKey, bytes) {
+        if (!('caches' in window) || !bytes || !bytes.byteLength) return;
+        try {
+          const cache = await caches.open(PDF_CACHE_NAME);
+          // Keep at most 4 cached PDFs to stay light on mobile storage
+          const keys = await cache.keys();
+          if (keys.length >= 4) {
+            await cache.delete(keys[0]);
+          }
+          await cache.put(
+            cacheKey,
+            new Response(bytes, { headers: { 'Content-Type': 'application/pdf' } })
+          );
+        } catch (e) {}
+      }
+
+      async function fetchPdfBytesWithProgress(book, seq) {
+        const cacheKey = `https://tvct.local/pdf/${encodeURIComponent(book.fileId)}`;
+        const cached = await getCachedPdfBytes(cacheKey);
+        if (cached) {
+          return cached;
+        }
+
+        const controller = new AbortController();
+        activeFetchController = controller;
+
+        let expectedSize = 0;
+        try {
+          const metaRes = await fetch(book.metaUrl, { signal: controller.signal });
+          if (metaRes.ok) {
+            const meta = await metaRes.json();
+            expectedSize = parseInt(meta && meta.size ? meta.size : '0', 10) || 0;
+          }
+        } catch (e) {}
+
+        if (seq !== loadSequence) return null;
+
+        if (expectedSize > 25 * 1024 * 1024) {
+          setReaderOverlay(
+            `Đang chuẩn bị file lớn (${formatMB(expectedSize)}) từ Google Drive... Lần đầu mở mất khoảng 25-35 giây, các lần sau mở tức thì từ bộ đệm.`
+          );
+        } else if (expectedSize > 0) {
+          setReaderOverlay(`Đang tải file PDF (${formatMB(expectedSize)}) từ Google Drive...`);
+        } else {
+          setReaderOverlay('Đang tải file PDF từ Google Drive...');
+        }
+
+        const res = await fetch(book.streamUrl, { signal: controller.signal });
+        if (!res.ok) {
+          throw new Error(`Google Drive trả về lỗi HTTP ${res.status}`);
+        }
+
+        const totalBytes = parseInt(res.headers.get('content-length') || '0', 10) || expectedSize;
+        if (!res.body || !res.body.getReader) {
+          const buf = new Uint8Array(await res.arrayBuffer());
+          saveCachedPdfBytes(cacheKey, buf);
+          return buf;
+        }
+
+        const reader = res.body.getReader();
+        const chunks = [];
+        let received = 0;
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (seq !== loadSequence) {
+            try { reader.cancel(); } catch (e) {}
+            return null;
+          }
+          chunks.push(value);
+          received += value.byteLength;
+
+          if (totalBytes > 0) {
+            const pct = Math.min(100, Math.round((received / totalBytes) * 100));
+            setReaderOverlay(`Đang tải PDF: ${formatMB(received)} / ${formatMB(totalBytes)} (${pct}%)...`);
+          } else {
+            setReaderOverlay(`Đang tải PDF: ${formatMB(received)}...`);
+          }
+        }
+
+        const merged = new Uint8Array(received);
+        let offset = 0;
+        for (const chunk of chunks) {
+          merged.set(chunk, offset);
+          offset += chunk.byteLength;
+        }
+
+        if (activeFetchController === controller) {
+          activeFetchController = null;
+        }
+
+        saveCachedPdfBytes(cacheKey, merged);
+        return merged;
+      }
+
       async function openReader(book) {
         if (!book || !book.streamUrl) return;
         const seq = ++loadSequence;
@@ -1939,35 +2060,18 @@
         }
 
         ensurePdfWorker();
-        setReaderOverlay('Đang kết nối luồng PDF...');
+        setReaderOverlay('Đang kiểm tra bộ đệm cục bộ...');
 
         try {
-          // Probe exact file length via HEAD (1 byte upstream) so PDF.js uses pure 256KB HTTP Range chunks
-          // This allows large 50MB-200MB+ PDFs to stream smoothly through Vercel without hitting the 4.5MB limit.
-          const docParams = {
-            url: book.streamUrl,
-            disableAutoFetch: true,
-            disableStream: false,
-            disableRange: false,
-            rangeChunkSize: 262144,
+          const pdfBytes = await fetchPdfBytesWithProgress(book, seq);
+          if (!pdfBytes || seq !== loadSequence) return;
+
+          setReaderOverlay('Đang giải mã cấu trúc trang PDF...');
+          pdfLoadingTask = window.pdfjsLib.getDocument({
+            data: pdfBytes,
             cMapUrl: `${PDFJS_CDN_BASE}/cmaps/`,
             cMapPacked: true,
-          };
-
-          try {
-            const headRes = await fetch(book.streamUrl, { method: 'HEAD' });
-            if (seq !== loadSequence) return;
-            if (headRes.ok) {
-              const totalLen = parseInt(headRes.headers.get('content-length') || '', 10);
-              const acceptRanges = String(headRes.headers.get('accept-ranges') || '').toLowerCase();
-              if (acceptRanges === 'bytes' && Number.isFinite(totalLen) && totalLen > 0) {
-                docParams.length = totalLen;
-                docParams.disableStream = true;
-              }
-            }
-          } catch (e) {}
-
-          pdfLoadingTask = window.pdfjsLib.getDocument(docParams);
+          });
 
           const loadedDoc = await pdfLoadingTask.promise;
           if (seq !== loadSequence) {
@@ -1989,8 +2093,9 @@
           }
         } catch (err) {
           if (seq !== loadSequence) return;
+          if (err && err.name === 'AbortError') return;
           setReaderOverlay(
-            `Không thể mở luồng PDF tùy chỉnh (${err && err.message ? err.message : 'Lỗi kết nối'}). Bạn có thể thử bấm "Mở Drive" ở góc trên phải.`,
+            `Không thể mở file PDF (${err && err.message ? err.message : 'Lỗi kết nối'}). Bạn có thể bấm "Mở Drive" ở góc trên phải.`,
             true
           );
         }
@@ -2121,6 +2226,9 @@
           localStorage.removeItem(STORAGE_READ);
           localStorage.removeItem(STORAGE_PAGES);
           sessionStorage.removeItem(SESSION_CATALOG);
+          if ('caches' in window) {
+            caches.delete(PDF_CACHE_NAME);
+          }
         } catch (e) {}
 
         selectedCategory = CATEGORY_ALL;
