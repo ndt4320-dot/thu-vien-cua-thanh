@@ -1,7 +1,43 @@
 {
+  "rewrites": [
+    {
+      "source": "/api/catalog",
+      "destination": "https://script.google.com/macros/s/AKfycbwUzoLfx1FwUjNLTLNItGwlFEMDXplSYASZM6w17kgwhbXKsmznfY68TcCUawl7D_0/exec"
+    }
+  ],
   "headers": [
     {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'none'; frame-src https://drive.google.com https://docs.google.com;"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
+      ]
+    },
+    {
       "source": "/books.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0"
+        }
+      ]
+    },
+    {
+      "source": "/api/catalog",
       "headers": [
         {
           "key": "Cache-Control",
