@@ -1,4 +1,10 @@
 {
+  "rewrites": [
+    {
+      "source": "/api/catalog",
+      "destination": "https://script.google.com/macros/s/AKfycbwUzoLfx1FwUjNLTLNItGwlFEMDXplSYASZM6w17kgwhbXKsmznfY68TcCUawl7D_0/exec"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
@@ -9,7 +15,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://storage.googleapis.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'self';"
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.googleusercontent.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'self';"
         },
         {
           "key": "Referrer-Policy",
@@ -18,6 +24,15 @@
         {
           "key": "X-Content-Type-Options",
           "value": "nosniff"
+        }
+      ]
+    },
+    {
+      "source": "/api/catalog",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0"
         }
       ]
     }
