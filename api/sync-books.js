@@ -120,13 +120,20 @@ function mergeScannedWithExisting(scannedItems, existingBooks) {
     const title = String(item.title || (prev && prev.title) || '').trim();
     if (!title) continue;
 
+    const scannedCategory = String(item.category || '').trim();
+    const isFromSubfolder = Boolean(item.fromSubfolder) || (scannedCategory !== '' && scannedCategory !== 'Tài liệu chung');
+
     if (prev) {
       kept++;
+      const resolvedCategory = isFromSubfolder
+        ? (scannedCategory || 'Tài liệu chung')
+        : (String(prev.category || '').trim() || 'Tài liệu chung');
+
       merged.push({
         id: String(merged.length + 1),
         title,
         author: String(prev.author || '').trim() || 'Đang cập nhật',
-        category: String(prev.category || '').trim() || 'Tài liệu chung',
+        category: resolvedCategory,
         embedUrl: normUrl,
       });
     } else {
@@ -135,7 +142,7 @@ function mergeScannedWithExisting(scannedItems, existingBooks) {
         id: String(merged.length + 1),
         title,
         author: 'Đang cập nhật',
-        category: 'Tài liệu chung',
+        category: scannedCategory || 'Tài liệu chung',
         embedUrl: normUrl,
       });
     }
