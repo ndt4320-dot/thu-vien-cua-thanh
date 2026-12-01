@@ -17,31 +17,27 @@
     :root {
       --bg: #ffffff;
       --surface: #fafafa;
-      --ink: #111111;
-      --muted: #595959;
-      --border: #e5e5e5;
-      --border-strong: #111111;
-      --btn-primary-bg: #111111;
+      --ink: #1a1a1a;
+      --muted: #6e6e6e;
+      --border: #eaeaea;
+      --border-strong: #1a1a1a;
+      --btn-primary-bg: #1a1a1a;
       --btn-primary-ink: #ffffff;
-      --btn-primary-hover: #2b2b2b;
       --danger: #b00020;
       --success: #0b6e4f;
-      --backdrop: rgba(17, 17, 17, 0.72);
     }
 
     [data-theme="dark"] {
       --bg: #121212;
-      --surface: #1b1b1b;
+      --surface: #1a1a1a;
       --ink: #e4e4e4;
       --muted: #9a9a9a;
-      --border: #2c2c2c;
+      --border: #2a2a2a;
       --border-strong: #e4e4e4;
       --btn-primary-bg: #e4e4e4;
       --btn-primary-ink: #121212;
-      --btn-primary-hover: #ffffff;
       --danger: #f28b82;
       --success: #7fd4b0;
-      --backdrop: rgba(0, 0, 0, 0.82);
     }
 
     * {
@@ -60,23 +56,21 @@
       -webkit-font-smoothing: antialiased;
     }
 
+    /* ================= HOME VIEW (BLOG COLUMN) ================= */
     .page {
-      max-width: 760px;
+      max-width: 720px;
       margin: 0 auto;
       padding: 36px 20px 80px;
     }
 
-    /* Header */
-    .site-header {
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 22px;
-      margin-bottom: 26px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+    body.reading-mode .page {
+      display: none;
     }
 
-    .header-top {
+    .site-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 20px;
+      margin-bottom: 24px;
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
@@ -85,7 +79,7 @@
     }
 
     .site-title {
-      font-size: 1.75rem;
+      font-size: 1.7rem;
       font-weight: 700;
       letter-spacing: -0.02em;
       color: var(--ink);
@@ -93,32 +87,23 @@
     }
 
     .site-subtitle {
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       color: var(--muted);
       margin-top: 4px;
     }
 
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    /* Buttons (pure text labels, no icons, no emojis) */
     .btn {
       appearance: none;
       background: var(--bg);
       color: var(--ink);
       border: 1px solid var(--border);
-      padding: 7px 13px;
-      font-size: 0.86rem;
+      padding: 6px 12px;
+      font-size: 0.84rem;
       font-weight: 500;
       font-family: inherit;
       cursor: pointer;
       text-decoration: none;
       line-height: 1.4;
-      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
 
     .btn:hover {
@@ -131,56 +116,28 @@
       border-color: var(--btn-primary-bg);
     }
 
-    .btn-primary:hover {
-      background: var(--btn-primary-hover);
-      border-color: var(--btn-primary-hover);
-    }
-
     .btn-sm {
       padding: 4px 10px;
       font-size: 0.82rem;
     }
 
     .btn:disabled {
-      opacity: 0.5;
+      opacity: 0.4;
       cursor: not-allowed;
-    }
-
-    /* Banners */
-    .sync-banner {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
-      padding: 12px 16px;
-      margin-bottom: 20px;
-      font-size: 0.9rem;
-    }
-
-    .sync-banner.visible {
-      display: flex;
     }
 
     .status-line {
       display: none;
       margin-bottom: 20px;
-      padding: 10px 14px;
+      padding: 9px 12px;
       border: 1px solid var(--border);
       background: var(--surface);
-      font-size: 0.9rem;
-      color: var(--ink);
+      font-size: 0.88rem;
+      color: var(--muted);
     }
 
     .status-line.visible {
       display: block;
-    }
-
-    .status-line.success {
-      border-color: var(--success);
-      color: var(--success);
     }
 
     .status-line.error {
@@ -188,11 +145,11 @@
       color: var(--danger);
     }
 
-    /* Recent Books ("Đọc tiếp") */
+    /* Recent ("Đọc tiếp") */
     .recent-section {
       display: none;
-      margin-bottom: 26px;
-      padding: 16px;
+      margin-bottom: 24px;
+      padding: 14px 16px;
       border: 1px solid var(--border);
       background: var(--surface);
     }
@@ -202,12 +159,12 @@
     }
 
     .section-heading {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--muted);
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .recent-list {
@@ -221,7 +178,7 @@
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
       padding-top: 8px;
       border-top: 1px solid var(--border);
@@ -233,7 +190,7 @@
     }
 
     .recent-link {
-      font-size: 0.96rem;
+      font-size: 0.94rem;
       font-weight: 600;
       color: var(--ink);
       text-decoration: none;
@@ -245,16 +202,16 @@
     }
 
     .recent-meta {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--muted);
     }
 
-    /* Search & Category filter */
+    /* Search, Filter & Sort */
     .controls {
       display: flex;
       flex-direction: column;
       gap: 12px;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
 
     .search-row {
@@ -267,11 +224,11 @@
     .search-input {
       flex: 1;
       min-width: 220px;
-      padding: 10px 12px;
+      padding: 9px 12px;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--ink);
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       font-family: inherit;
       outline: none;
     }
@@ -281,7 +238,7 @@
     }
 
     .count-label {
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       color: var(--muted);
       white-space: nowrap;
     }
@@ -302,61 +259,12 @@
       flex: 1;
     }
 
-    .sort-bar {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-
-    .sort-btn {
-      background: transparent;
-      color: var(--muted);
-      border: none;
-      border-bottom: 1px solid transparent;
-      padding: 2px 4px;
-      font-size: 0.82rem;
-      font-family: inherit;
-      cursor: pointer;
-    }
-
-    .sort-btn:hover {
-      color: var(--ink);
-    }
-
-    .sort-btn.active {
-      color: var(--ink);
-      font-weight: 600;
-      border-bottom-color: var(--border-strong);
-    }
-
-    .fav-btn {
-      background: transparent;
-      border: none;
-      padding: 4px 6px;
-      font-family: inherit;
-      font-size: 0.82rem;
-      color: var(--muted);
-      cursor: pointer;
-    }
-
-    .fav-btn:hover {
-      color: var(--ink);
-    }
-
-    .fav-btn.saved {
-      color: var(--ink);
-      font-weight: 600;
-    }
-
     .cat-btn {
       background: transparent;
       color: var(--muted);
       border: 1px solid var(--border);
-      padding: 4px 11px;
-      font-size: 0.84rem;
+      padding: 4px 10px;
+      font-size: 0.82rem;
       font-family: inherit;
       cursor: pointer;
     }
@@ -372,7 +280,37 @@
       border-color: var(--btn-primary-bg);
     }
 
-    /* Single-column minimalist book list */
+    .sort-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .sort-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-bottom: 1px solid transparent;
+      padding: 2px 3px;
+      font-size: 0.8rem;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .sort-btn:hover {
+      color: var(--ink);
+    }
+
+    .sort-btn.active {
+      color: var(--ink);
+      font-weight: 600;
+      border-bottom-color: var(--border-strong);
+    }
+
+    /* Book list */
     .book-list {
       list-style: none;
       border-top: 1px solid var(--border);
@@ -380,23 +318,30 @@
 
     .book-item {
       border-bottom: 1px solid var(--border);
-      padding: 18px 0;
+      padding: 16px 0;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
     }
 
     .book-meta {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--muted);
     }
 
+    .book-title-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .book-title {
-      font-size: 1.15rem;
+      font-size: 1.08rem;
       font-weight: 600;
       color: var(--ink);
-      cursor: pointer;
       text-decoration: none;
+      cursor: pointer;
       line-height: 1.4;
     }
 
@@ -404,17 +349,40 @@
       text-decoration: underline;
     }
 
-    .book-author {
-      font-size: 0.9rem;
+    .read-tag {
+      font-size: 0.8rem;
       color: var(--muted);
+      font-weight: 400;
     }
 
     .book-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
-      margin-top: 4px;
+      gap: 10px;
+      margin-top: 2px;
       flex-wrap: wrap;
+    }
+
+    .text-action {
+      appearance: none;
+      background: none;
+      border: none;
+      padding: 2px 0;
+      font-family: inherit;
+      font-size: 0.82rem;
+      color: var(--muted);
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .text-action:hover {
+      color: var(--ink);
+      text-decoration: underline;
+    }
+
+    .text-action.active {
+      color: var(--ink);
+      font-weight: 600;
     }
 
     .empty-state {
@@ -422,112 +390,141 @@
       border-top: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
       color: var(--muted);
+      font-size: 0.94rem;
     }
 
     .empty-state h2 {
-      font-size: 1.05rem;
+      font-size: 1.04rem;
       color: var(--ink);
       margin-bottom: 6px;
       font-weight: 600;
     }
 
-    /* Modals */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: var(--backdrop);
+    /* ================= SEAMLESS BLOG READER VIEW ================= */
+    .reader-view {
       display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 100;
-      padding: 16px;
-    }
-
-    .modal-backdrop.reader-backdrop {
-      padding: 0;
-      background: var(--bg);
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .reader-modal {
+      min-height: 100vh;
+      min-height: 100dvh;
       width: 100%;
-      height: 100vh;
-      height: 100dvh;
       background: var(--bg);
-      display: flex;
+      color: var(--ink);
       flex-direction: column;
-      border: none;
+    }
+
+    body.reading-mode .reader-view {
+      display: flex;
     }
 
     .reader-header {
+      height: 44px;
+      min-height: 44px;
+      padding: 0 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 6px 12px;
-      min-height: 40px;
-      border-bottom: 1px solid var(--border);
-      background: var(--bg);
+      gap: 12px;
       flex-shrink: 0;
     }
 
-    .reader-info {
-      min-width: 0;
-      flex: 1;
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
+    .reader-view.header-collapsed .reader-header {
+      display: none;
     }
 
-    .reader-title {
-      font-size: 0.9rem;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .reader-author {
-      font-size: 0.78rem;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .reader-controls {
+    .reader-left,
+    .reader-right {
       display: flex;
       align-items: center;
       gap: 12px;
       flex-shrink: 0;
-      flex-wrap: wrap;
     }
 
-    .reader-text-action {
+    .reader-center {
+      min-width: 0;
+      flex: 1;
+      text-align: center;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .reader-nav-btn {
       appearance: none;
       background: none;
       border: none;
-      padding: 2px 0;
+      padding: 4px 0;
       font-family: inherit;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       color: var(--ink);
-      text-decoration: underline;
       cursor: pointer;
       white-space: nowrap;
+      text-decoration: none;
     }
 
-    .reader-text-action:hover {
-      opacity: 0.75;
+    .reader-nav-btn:hover {
+      text-decoration: underline;
+    }
+
+    .reader-nav-btn:disabled {
+      color: var(--muted);
+      opacity: 0.45;
+      cursor: not-allowed;
+      text-decoration: none;
+    }
+
+    .reader-subbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.8rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .reader-view.header-collapsed .reader-subbar {
+      display: none;
+    }
+
+    .reader-subbar-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-restore-bar {
+      display: none;
+      position: fixed;
+      top: 8px;
+      right: 12px;
+      z-index: 60;
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      padding: 4px 10px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .reader-view.header-collapsed .btn-restore-bar {
+      display: inline-block;
     }
 
     .notes-drawer {
       display: none;
       flex-direction: column;
-      gap: 8px;
-      padding: 10px 12px;
+      gap: 6px;
+      padding: 10px 14px;
       border-bottom: 1px solid var(--border);
       background: var(--surface);
       flex-shrink: 0;
@@ -542,21 +539,22 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--muted);
     }
 
     .notes-textarea {
       width: 100%;
-      min-height: 84px;
-      max-height: 220px;
+      max-width: 720px;
+      min-height: 76px;
+      max-height: 200px;
       resize: vertical;
       padding: 8px 10px;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--ink);
       font-family: inherit;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       line-height: 1.5;
       outline: none;
     }
@@ -565,168 +563,113 @@
       border-color: var(--border-strong);
     }
 
-    .reader-frame {
+    .reader-stage {
+      position: relative;
       flex: 1;
       width: 100%;
-      height: 100%;
+      height: calc(100dvh - 45px);
+      background: var(--bg);
+      display: flex;
+      justify-content: center;
       min-height: 0;
+    }
+
+    .reader-view.header-collapsed .reader-stage {
+      height: 100dvh;
+    }
+
+    .reader-frame-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 1000px;
+      background: var(--bg);
+    }
+
+    .reader-frame-wrap.mode-narrow {
+      max-width: 720px;
+    }
+
+    .reader-loading {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 0.92rem;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .reader-loading.hidden {
+      display: none;
+    }
+
+    .reader-frame {
+      width: 100%;
+      height: 100%;
       border: none;
-      background: var(--surface);
       display: block;
-    }
-
-    /* Dialog modal */
-    .dialog-modal {
-      width: 100%;
-      max-width: 500px;
       background: var(--bg);
-      border: 1px solid var(--border-strong);
-      display: flex;
-      flex-direction: column;
-      max-height: 92vh;
-    }
-
-    .dialog-header {
-      padding: 14px 18px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .dialog-header h2 {
-      font-size: 1.04rem;
-      font-weight: 600;
-    }
-
-    .dialog-body {
-      padding: 18px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .dialog-footer {
-      padding: 12px 18px;
-      border-top: 1px solid var(--border);
-      background: var(--surface);
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 8px;
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .form-label {
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--ink);
-    }
-
-    .form-input {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--ink);
-      font-size: 0.94rem;
-      font-family: inherit;
-      outline: none;
-    }
-
-    .form-input:focus {
-      border-color: var(--border-strong);
     }
 
     /* Toast */
     .toast-container {
       position: fixed;
-      bottom: 20px;
-      right: 20px;
+      bottom: 18px;
+      right: 18px;
       z-index: 200;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      max-width: 360px;
+      gap: 6px;
+      max-width: 340px;
     }
 
     .toast {
-      padding: 10px 14px;
-      font-size: 0.88rem;
+      padding: 8px 12px;
+      font-size: 0.84rem;
       background: var(--btn-primary-bg);
       color: var(--btn-primary-ink);
       border: 1px solid var(--border-strong);
     }
 
-    .toast.success {
-      background: var(--success);
-      color: #ffffff;
-      border-color: var(--success);
-    }
-
-    .toast.error {
-      background: var(--danger);
-      color: #ffffff;
-      border-color: var(--danger);
-    }
-
-    @media (max-width: 640px) {
+    @media (max-width: 700px) {
       .page {
         padding: 24px 16px 60px;
       }
-      .modal-backdrop {
-        padding: 8px;
-      }
-      .modal-backdrop.reader-backdrop {
-        padding: 0;
-      }
-      .reader-author {
-        display: none;
-      }
       .reader-header {
-        padding: 6px 10px;
+        padding: 0 10px;
         gap: 8px;
       }
-      .reader-controls {
-        gap: 9px;
+      .reader-left,
+      .reader-right {
+        gap: 8px;
       }
-      .reader-text-action {
-        font-size: 0.8rem;
+      .reader-center {
+        font-size: 0.84rem;
+        text-align: left;
+      }
+      .reader-nav-btn {
+        font-size: 0.78rem;
+      }
+      .reader-frame-wrap {
+        max-width: 100%;
       }
     }
   </style>
 </head>
 <body>
-  <div class="page">
+  <!-- HOME VIEW -->
+  <div class="page" id="homeView">
     <header class="site-header">
-      <div class="header-top">
-        <div>
-          <h1 class="site-title">Thư viện của Thành</h1>
-          <p class="site-subtitle">Đọc sách trực tiếp từ Google Drive, đồng bộ tự động trên mọi thiết bị.</p>
-        </div>
-        <button type="button" class="btn btn-sm" id="btnToggleTheme">Giao diện: Sáng</button>
+      <div>
+        <h1 class="site-title">Thư viện của Thành</h1>
+        <p class="site-subtitle">Đọc sách và truyện tranh trực tiếp từ Google Drive, đồng bộ tự động trên mọi thiết bị.</p>
       </div>
-
-      <div class="header-actions">
-        <button type="button" class="btn btn-primary" id="btnAutoScan">Quét đồng bộ từ Google Drive</button>
-        <button type="button" class="btn" id="btnSyncMetadata" style="display: none;">Lưu chỉnh sửa lên GitHub</button>
-        <button type="button" class="btn" id="btnBackupJson">Tải bản sao lưu (.json)</button>
-        <button type="button" class="btn" id="btnRestoreJson">Khôi phục từ file .json</button>
-        <input type="file" id="restoreFileInput" accept=".json,application/json" style="display: none;" />
-      </div>
+      <button type="button" class="btn btn-sm" id="btnToggleTheme">Giao diện: Sáng</button>
     </header>
-
-    <div class="sync-banner" id="syncBanner" role="status">
-      <span>Bạn đã chỉnh sửa tác giả/thể loại cục bộ, chưa lưu lên GitHub.</span>
-      <button type="button" class="btn btn-primary btn-sm" id="btnBannerSync">Lưu thay đổi</button>
-    </div>
 
     <div class="status-line" id="statusLine" role="status" aria-live="polite"></div>
 
@@ -741,20 +684,20 @@
           type="search"
           id="searchInput"
           class="search-input"
-          placeholder="Tìm theo tên sách hoặc tác giả..."
+          placeholder="Tìm theo tên sách, tập truyện hoặc thể loại..."
           autocomplete="off"
         />
         <span class="count-label" id="bookCountBadge">Hiển thị 0 / 0 cuốn sách</span>
       </div>
       <div class="filter-sort-row">
         <div class="category-bar" id="categoryBar" role="tablist" aria-label="Lọc theo thể loại"></div>
-        <div class="sort-bar" id="sortBar" role="group" aria-label="Sắp xếp sách">
+        <div class="sort-bar" id="sortBar" role="group" aria-label="Sắp xếp">
           <span>Sắp xếp:</span>
-          <button type="button" class="sort-btn active" data-sort="newest">Mới cập nhật</button>
+          <button type="button" class="sort-btn active" data-sort="natural">Theo tập (Tự nhiên)</button>
           <span>/</span>
-          <button type="button" class="sort-btn" data-sort="az">Tên A - Z</button>
+          <button type="button" class="sort-btn" data-sort="newest">Mới cập nhật</button>
           <span>/</span>
-          <button type="button" class="sort-btn" data-sort="za">Tên Z - A</button>
+          <button type="button" class="sort-btn" data-sort="za">Z - A</button>
         </div>
       </div>
     </section>
@@ -762,108 +705,63 @@
     <main id="librarySection" aria-live="polite"></main>
   </div>
 
-  <!-- Fullscreen Reader Modal -->
-  <div class="modal-backdrop reader-backdrop" id="readerBackdrop" role="dialog" aria-modal="true" aria-labelledby="readerTitle">
-    <div class="reader-modal">
-      <div class="reader-header">
-        <div class="reader-info">
-          <div class="reader-title" id="readerTitle">Đang tải sách...</div>
-          <div class="reader-author" id="readerAuthor"></div>
-        </div>
-        <div class="reader-controls">
-          <button type="button" class="reader-text-action" id="btnToggleNotes">Ghi chú</button>
-          <button type="button" class="reader-text-action" id="btnShareBook">Sao chép link sách</button>
-          <a id="readerOpenTab" class="reader-text-action" href="#" target="_blank" rel="noopener noreferrer">Mở tab mới</a>
-          <button type="button" class="btn btn-primary btn-sm" id="btnCloseReader">Đóng</button>
-        </div>
+  <!-- SEAMLESS READER VIEW -->
+  <section class="reader-view" id="readerView" aria-label="Trình đọc sách">
+    <button type="button" class="btn-restore-bar" id="btnShowBar">Hiện thanh</button>
+
+    <header class="reader-header">
+      <div class="reader-left">
+        <button type="button" class="reader-nav-btn" id="btnBackToList">Quay lại danh sách</button>
+      </div>
+      <div class="reader-center" id="readerTitle">Đang tải...</div>
+      <div class="reader-right">
+        <button type="button" class="reader-nav-btn" id="btnCollapseBar">Thu gọn thanh</button>
+        <button type="button" class="reader-nav-btn" id="btnToggleNotes">Ghi chú</button>
+        <button type="button" class="reader-nav-btn" id="btnShareBook">Sao chép link</button>
+      </div>
+    </header>
+
+    <div class="reader-subbar">
+      <div class="reader-subbar-group" id="chapterNavGroup" style="display: none;">
+        <button type="button" class="reader-nav-btn" id="btnPrevChapter">Tập trước</button>
+        <span id="chapterPositionText"></span>
+        <button type="button" class="reader-nav-btn" id="btnNextChapter">Tập sau</button>
       </div>
 
-      <div class="notes-drawer" id="notesDrawer">
-        <div class="notes-drawer-top">
-          <span>Ghi chú cá nhân cho cuốn sách này (lưu trên trình duyệt)</span>
-          <span id="notesSaveStatus">Tự động lưu</span>
-        </div>
-        <textarea
-          id="notesTextarea"
-          class="notes-textarea"
-          placeholder="Ghi nhớ số trang đang đọc, trích dẫn hay, hoặc ý chính..."
-        ></textarea>
+      <div class="reader-subbar-group">
+        <button type="button" class="reader-nav-btn" id="btnWidthWide">Khổ rộng (Truyện tranh)</button>
+        <span>/</span>
+        <button type="button" class="reader-nav-btn" id="btnWidthNarrow">Khổ vừa (Sách chữ)</button>
+        <span>/</span>
+        <a id="readerOpenTab" class="reader-nav-btn" href="#" target="_blank" rel="noopener noreferrer">Mở tab mới</a>
       </div>
-
-      <iframe
-        id="readerFrame"
-        class="reader-frame"
-        src="about:blank"
-        allow="autoplay"
-        title="Trình đọc sách Google Drive"
-      ></iframe>
     </div>
-  </div>
 
-  <!-- Edit Metadata Modal (Author / Category only) -->
-  <div class="modal-backdrop" id="editModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
-    <div class="dialog-modal">
-      <div class="dialog-header">
-        <h2 id="editModalTitle">Chỉnh sửa thông tin sách</h2>
-        <button type="button" class="btn btn-sm" id="btnCloseEditModal">Đóng</button>
+    <div class="notes-drawer" id="notesDrawer">
+      <div class="notes-drawer-top">
+        <span>Ghi chú cá nhân cho cuốn này (lưu trên trình duyệt)</span>
+        <span id="notesSaveStatus">Tự động lưu</span>
       </div>
-      <form id="editForm">
-        <div class="dialog-body">
-          <input type="hidden" id="editBookIndex" value="-1" />
-
-          <div class="form-group">
-            <label class="form-label" for="editTitle">Tên sách</label>
-            <input type="text" id="editTitle" class="form-input" readonly />
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="editAuthor">Tác giả</label>
-            <input type="text" id="editAuthor" class="form-input" placeholder="Đang cập nhật" />
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="editCategory">Thể loại</label>
-            <input type="text" id="editCategory" class="form-input" list="categorySuggestions" placeholder="Tài liệu chung" />
-            <datalist id="categorySuggestions"></datalist>
-          </div>
-        </div>
-        <div class="dialog-footer">
-          <button type="button" class="btn" id="btnCancelEdit">Hủy</button>
-          <button type="submit" class="btn btn-primary">Áp dụng</button>
-        </div>
-      </form>
+      <textarea
+        id="notesTextarea"
+        class="notes-textarea"
+        placeholder="Ghi nhớ số trang, chi tiết truyện hoặc trích dẫn..."
+      ></textarea>
     </div>
-  </div>
 
-  <!-- Password Confirmation Modal (for Auto-scan or Metadata Sync) -->
-  <div class="modal-backdrop" id="authBackdrop" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
-    <div class="dialog-modal">
-      <div class="dialog-header">
-        <h2 id="authModalTitle">Xác nhận đồng bộ</h2>
-        <button type="button" class="btn btn-sm" id="btnCloseAuthModal">Đóng</button>
+    <div class="reader-stage">
+      <div class="reader-frame-wrap" id="readerFrameWrap">
+        <div class="reader-loading" id="readerLoading">Đang tải nội dung...</div>
+        <iframe
+          id="readerFrame"
+          class="reader-frame"
+          src="about:blank"
+          allow="autoplay"
+          title="Trình đọc sách Google Drive"
+        ></iframe>
       </div>
-      <form id="authForm">
-        <div class="dialog-body">
-          <p id="authDescription" style="font-size: 0.92rem; color: var(--muted);"></p>
-          <div class="form-group">
-            <label class="form-label" for="inputAdminPass">Mật khẩu quản trị (ADMIN_PASS)</label>
-            <input
-              type="password"
-              id="inputAdminPass"
-              class="form-input"
-              placeholder="Nhập mật khẩu xác nhận"
-              required
-              autocomplete="current-password"
-            />
-          </div>
-        </div>
-        <div class="dialog-footer">
-          <button type="button" class="btn" id="btnCancelAuth">Hủy</button>
-          <button type="submit" class="btn btn-primary" id="btnConfirmAuth">Xác nhận</button>
-        </div>
-      </form>
     </div>
-  </div>
+  </section>
 
   <div class="toast-container" id="toastContainer" aria-live="assertive"></div>
 
@@ -871,102 +769,76 @@
     (function () {
       'use strict';
 
+      // Dan link Web App Google Apps Script (/exec) cua ban vao day:
+      const DRIVE_SCANNER_URL = '[DÁN_LINK_WEB_APP_GOOGLE_APPS_SCRIPT_CỦA_BẠN]';
+
       const STORAGE_THEME = 'tvct_theme';
       const STORAGE_RECENT = 'tvct_recent_books';
       const STORAGE_NOTES = 'tvct_notes_v1';
       const STORAGE_FAVORITES = 'tvct_favorites_v1';
+      const STORAGE_READ = 'tvct_read_v1';
+      const STORAGE_WIDTH = 'tvct_reader_width';
+      const SESSION_CATALOG = 'tvct_catalog_session_v1';
+
       const CATEGORY_ALL = 'Tất cả';
+      const CATEGORY_UNREAD = 'Chưa đọc';
       const CATEGORY_SAVED = 'Sách đã lưu';
+
       const DRIVE_ID_REGEX = /^[a-zA-Z0-9_-]{20,}$/;
       const ALLOWED_DRIVE_HOSTS = new Set(['drive.google.com', 'docs.google.com']);
 
       let books = [];
       let selectedCategory = CATEGORY_ALL;
-      let sortMode = 'newest';
+      let sortMode = 'natural';
       let searchQuery = '';
-      let currentReaderBook = null;
-      let pendingAuthAction = 'auto-scan';
-      let pendingRestoreBooks = null;
+      let currentBook = null;
+      let currentSeries = [];
+      let currentSeriesIndex = -1;
       let notesSaveTimer = null;
 
       const els = {
         btnToggleTheme: document.getElementById('btnToggleTheme'),
-        btnAutoScan: document.getElementById('btnAutoScan'),
-        btnSyncMetadata: document.getElementById('btnSyncMetadata'),
-        btnBackupJson: document.getElementById('btnBackupJson'),
-        btnRestoreJson: document.getElementById('btnRestoreJson'),
-        restoreFileInput: document.getElementById('restoreFileInput'),
-        syncBanner: document.getElementById('syncBanner'),
-        btnBannerSync: document.getElementById('btnBannerSync'),
         statusLine: document.getElementById('statusLine'),
-
         recentSection: document.getElementById('recentSection'),
         recentList: document.getElementById('recentList'),
-
         searchInput: document.getElementById('searchInput'),
         bookCountBadge: document.getElementById('bookCountBadge'),
         categoryBar: document.getElementById('categoryBar'),
         sortBar: document.getElementById('sortBar'),
-        categorySuggestions: document.getElementById('categorySuggestions'),
         librarySection: document.getElementById('librarySection'),
 
-        readerBackdrop: document.getElementById('readerBackdrop'),
+        readerView: document.getElementById('readerView'),
+        btnShowBar: document.getElementById('btnShowBar'),
+        btnBackToList: document.getElementById('btnBackToList'),
         readerTitle: document.getElementById('readerTitle'),
-        readerAuthor: document.getElementById('readerAuthor'),
+        btnCollapseBar: document.getElementById('btnCollapseBar'),
         btnToggleNotes: document.getElementById('btnToggleNotes'),
         btnShareBook: document.getElementById('btnShareBook'),
+        chapterNavGroup: document.getElementById('chapterNavGroup'),
+        btnPrevChapter: document.getElementById('btnPrevChapter'),
+        chapterPositionText: document.getElementById('chapterPositionText'),
+        btnNextChapter: document.getElementById('btnNextChapter'),
+        btnWidthWide: document.getElementById('btnWidthWide'),
+        btnWidthNarrow: document.getElementById('btnWidthNarrow'),
         readerOpenTab: document.getElementById('readerOpenTab'),
-        btnCloseReader: document.getElementById('btnCloseReader'),
         notesDrawer: document.getElementById('notesDrawer'),
         notesTextarea: document.getElementById('notesTextarea'),
         notesSaveStatus: document.getElementById('notesSaveStatus'),
+        readerFrameWrap: document.getElementById('readerFrameWrap'),
+        readerLoading: document.getElementById('readerLoading'),
         readerFrame: document.getElementById('readerFrame'),
-
-        editModalBackdrop: document.getElementById('editModalBackdrop'),
-        editForm: document.getElementById('editForm'),
-        editBookIndex: document.getElementById('editBookIndex'),
-        editTitle: document.getElementById('editTitle'),
-        editAuthor: document.getElementById('editAuthor'),
-        editCategory: document.getElementById('editCategory'),
-        btnCloseEditModal: document.getElementById('btnCloseEditModal'),
-        btnCancelEdit: document.getElementById('btnCancelEdit'),
-
-        authBackdrop: document.getElementById('authBackdrop'),
-        authModalTitle: document.getElementById('authModalTitle'),
-        authDescription: document.getElementById('authDescription'),
-        authForm: document.getElementById('authForm'),
-        inputAdminPass: document.getElementById('inputAdminPass'),
-        btnCloseAuthModal: document.getElementById('btnCloseAuthModal'),
-        btnCancelAuth: document.getElementById('btnCancelAuth'),
-        btnConfirmAuth: document.getElementById('btnConfirmAuth'),
 
         toastContainer: document.getElementById('toastContainer'),
       };
 
-      /* ================= THEME (LIGHT / DARK) ================= */
-      function applyTheme(theme) {
-        const isDark = theme === 'dark';
-        if (isDark) {
-          document.documentElement.setAttribute('data-theme', 'dark');
-          els.btnToggleTheme.textContent = 'Giao diện: Tối';
-        } else {
-          document.documentElement.removeAttribute('data-theme');
-          els.btnToggleTheme.textContent = 'Giao diện: Sáng';
-        }
-        try {
-          localStorage.setItem(STORAGE_THEME, isDark ? 'dark' : 'light');
-        } catch (e) {}
+      /* ================= HELPERS ================= */
+      function naturalCompare(a, b) {
+        return String(a || '').localeCompare(String(b || ''), undefined, {
+          numeric: true,
+          sensitivity: 'base',
+        });
       }
 
-      function initTheme() {
-        let saved = 'light';
-        try {
-          if (localStorage.getItem(STORAGE_THEME) === 'dark') saved = 'dark';
-        } catch (e) {}
-        applyTheme(saved);
-      }
-
-      /* ================= DRIVE URL NORMALIZER ================= */
       function extractDriveFileId(input) {
         if (typeof input !== 'string') return null;
         const trimmed = input.trim();
@@ -995,40 +867,131 @@
         return null;
       }
 
-      function normalizeDriveUrl(input) {
-        const id = extractDriveFileId(input);
-        return id ? `https://drive.google.com/file/d/${id}/preview` : null;
+      function normalizeBookList(rawList) {
+        if (!Array.isArray(rawList)) return [];
+        const seen = new Set();
+        const result = [];
+
+        rawList.forEach((item, idx) => {
+          if (!item || typeof item !== 'object') return;
+          const fileId = extractDriveFileId(item.fileId || item.id || item.embedUrl || '');
+          const embedUrl = fileId
+            ? `https://drive.google.com/file/d/${fileId}/preview`
+            : null;
+          if (!embedUrl || seen.has(embedUrl)) return;
+          seen.add(embedUrl);
+
+          const title = String(item.title || '').trim();
+          if (!title) return;
+
+          result.push({
+            id: fileId || String(idx + 1),
+            title,
+            category: String(item.category || '').trim() || 'Tài liệu chung',
+            embedUrl,
+          });
+        });
+
+        return result;
       }
 
-      /* ================= STATUS & TOAST ================= */
-      function setUnsavedChanges(flag) {
-        els.syncBanner.classList.toggle('visible', flag);
-        els.btnSyncMetadata.style.display = flag ? 'inline-block' : 'none';
-      }
-
-      function setStatus(message, type) {
+      function setStatus(message, isError) {
         if (!message) {
           els.statusLine.className = 'status-line';
           els.statusLine.textContent = '';
           return;
         }
-        els.statusLine.className = 'status-line visible' + (type ? ' ' + type : '');
+        els.statusLine.className = 'status-line visible' + (isError ? ' error' : '');
         els.statusLine.textContent = message;
       }
 
-      function showToast(message, type) {
+      function showToast(message) {
         const toast = document.createElement('div');
-        toast.className = 'toast' + (type ? ' ' + type : '');
+        toast.className = 'toast';
         toast.textContent = message;
         els.toastContainer.appendChild(toast);
-        setTimeout(() => toast.remove(), 4500);
+        setTimeout(() => toast.remove(), 3200);
       }
 
-      /* ================= RECENT BOOKS ("ĐỌC TIẾP") ================= */
-      function getRecentUrls() {
+      /* ================= THEME & WIDTH ================= */
+      function applyTheme(theme) {
+        const isDark = theme === 'dark';
+        if (isDark) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          els.btnToggleTheme.textContent = 'Giao diện: Tối';
+        } else {
+          document.documentElement.removeAttribute('data-theme');
+          els.btnToggleTheme.textContent = 'Giao diện: Sáng';
+        }
         try {
-          const raw = localStorage.getItem(STORAGE_RECENT);
-          const parsed = JSON.parse(raw || '[]');
+          localStorage.setItem(STORAGE_THEME, isDark ? 'dark' : 'light');
+        } catch (e) {}
+      }
+
+      function initTheme() {
+        let saved = 'light';
+        try {
+          if (localStorage.getItem(STORAGE_THEME) === 'dark') saved = 'dark';
+        } catch (e) {}
+        applyTheme(saved);
+      }
+
+      function applyReaderWidth(mode) {
+        const isNarrow = mode === 'narrow';
+        els.readerFrameWrap.classList.toggle('mode-narrow', isNarrow);
+        els.btnWidthWide.style.fontWeight = isNarrow ? '400' : '700';
+        els.btnWidthNarrow.style.fontWeight = isNarrow ? '700' : '400';
+        try {
+          localStorage.setItem(STORAGE_WIDTH, isNarrow ? 'narrow' : 'wide');
+        } catch (e) {}
+      }
+
+      function initReaderWidth() {
+        let saved = 'wide';
+        try {
+          if (localStorage.getItem(STORAGE_WIDTH) === 'narrow') saved = 'narrow';
+        } catch (e) {}
+        applyReaderWidth(saved);
+      }
+
+      /* ================= LOCAL STORAGE STATE ================= */
+      function loadIdSet(key) {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(key) || '[]');
+          return new Set(Array.isArray(parsed) ? parsed : []);
+        } catch {
+          return new Set();
+        }
+      }
+
+      function saveIdSet(key, set) {
+        try {
+          localStorage.setItem(key, JSON.stringify(Array.from(set)));
+        } catch (e) {}
+      }
+
+      function markBookRead(book) {
+        if (!book) return;
+        const readSet = loadIdSet(STORAGE_READ);
+        readSet.add(book.id);
+        saveIdSet(STORAGE_READ, readSet);
+      }
+
+      function toggleFavorite(book) {
+        if (!book) return;
+        const favs = loadIdSet(STORAGE_FAVORITES);
+        if (favs.has(book.id)) {
+          favs.delete(book.id);
+        } else {
+          favs.add(book.id);
+        }
+        saveIdSet(STORAGE_FAVORITES, favs);
+        renderBooks();
+      }
+
+      function getRecentIds() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_RECENT) || '[]');
           return Array.isArray(parsed) ? parsed : [];
         } catch {
           return [];
@@ -1036,20 +999,47 @@
       }
 
       function recordRecentBook(book) {
-        if (!book || !book.embedUrl) return;
-        const list = getRecentUrls().filter((u) => u !== book.embedUrl);
-        list.unshift(book.embedUrl);
-        const trimmed = list.slice(0, 3);
+        if (!book) return;
+        const list = getRecentIds().filter((id) => id !== book.id);
+        list.unshift(book.id);
         try {
-          localStorage.setItem(STORAGE_RECENT, JSON.stringify(trimmed));
+          localStorage.setItem(STORAGE_RECENT, JSON.stringify(list.slice(0, 3)));
         } catch (e) {}
         renderRecentBooks();
       }
 
+      function loadNotesMap() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_NOTES) || '{}');
+          return parsed && typeof parsed === 'object' ? parsed : {};
+        } catch {
+          return {};
+        }
+      }
+
+      function getNoteForBook(book) {
+        if (!book) return '';
+        const map = loadNotesMap();
+        return typeof map[book.id] === 'string' ? map[book.id] : '';
+      }
+
+      function saveNoteForBook(book, text) {
+        if (!book) return;
+        const map = loadNotesMap();
+        if (text.trim()) {
+          map[book.id] = text;
+        } else {
+          delete map[book.id];
+        }
+        try {
+          localStorage.setItem(STORAGE_NOTES, JSON.stringify(map));
+        } catch (e) {}
+      }
+
+      /* ================= RENDERING ================= */
       function renderRecentBooks() {
-        const recentUrls = getRecentUrls();
-        const recentBooks = recentUrls
-          .map((u) => books.find((b) => b.embedUrl === u))
+        const recentBooks = getRecentIds()
+          .map((id) => books.find((b) => b.id === id))
           .filter(Boolean)
           .slice(0, 3);
 
@@ -1074,7 +1064,7 @@
 
           const meta = document.createElement('span');
           meta.className = 'recent-meta';
-          meta.textContent = `${book.author} / ${book.category}`;
+          meta.textContent = book.category;
 
           li.appendChild(link);
           li.appendChild(meta);
@@ -1084,82 +1074,19 @@
         els.recentSection.classList.add('visible');
       }
 
-      /* ================= PER-BOOK NOTES ================= */
-      function loadNotesMap() {
-        try {
-          const parsed = JSON.parse(localStorage.getItem(STORAGE_NOTES) || '{}');
-          return parsed && typeof parsed === 'object' ? parsed : {};
-        } catch {
-          return {};
-        }
-      }
-
-      function getNoteForBook(book) {
-        if (!book || !book.embedUrl) return '';
-        const map = loadNotesMap();
-        return typeof map[book.embedUrl] === 'string' ? map[book.embedUrl] : '';
-      }
-
-      function saveNoteForBook(book, text) {
-        if (!book || !book.embedUrl) return;
-        const map = loadNotesMap();
-        if (text.trim()) {
-          map[book.embedUrl] = text;
-        } else {
-          delete map[book.embedUrl];
-        }
-        try {
-          localStorage.setItem(STORAGE_NOTES, JSON.stringify(map));
-        } catch (e) {}
-      }
-
-      /* ================= FAVORITES ("SÁCH ĐÃ LƯU") ================= */
-      function getFavoriteSet() {
-        try {
-          const parsed = JSON.parse(localStorage.getItem(STORAGE_FAVORITES) || '[]');
-          return new Set(Array.isArray(parsed) ? parsed : []);
-        } catch {
-          return new Set();
-        }
-      }
-
-      function saveFavoriteSet(set) {
-        try {
-          localStorage.setItem(STORAGE_FAVORITES, JSON.stringify(Array.from(set)));
-        } catch (e) {}
-      }
-
-      function toggleFavorite(book) {
-        if (!book || !book.embedUrl) return;
-        const favs = getFavoriteSet();
-        if (favs.has(book.embedUrl)) {
-          favs.delete(book.embedUrl);
-        } else {
-          favs.add(book.embedUrl);
-        }
-        saveFavoriteSet(favs);
-        renderCategories();
-        renderBooks();
-      }
-
-      /* ================= CATALOG RENDERING ================= */
-      function reindexBooks() {
-        books = books.map((book, idx) => ({
-          id: String(idx + 1),
-          title: String(book.title || '').trim(),
-          author: String(book.author || '').trim() || 'Đang cập nhật',
-          category: String(book.category || '').trim() || 'Tài liệu chung',
-          embedUrl: normalizeDriveUrl(book.embedUrl) || String(book.embedUrl || '').trim(),
-        }));
-      }
-
       function getCategories() {
         const set = new Set();
         books.forEach((b) => {
-          const cat = (b.category || 'Tài liệu chung').trim();
-          if (cat && cat !== CATEGORY_ALL && cat !== CATEGORY_SAVED) set.add(cat);
+          if (b.category && b.category !== CATEGORY_ALL && b.category !== CATEGORY_UNREAD && b.category !== CATEGORY_SAVED) {
+            set.add(b.category);
+          }
         });
-        return [CATEGORY_ALL, CATEGORY_SAVED, ...Array.from(set).sort((a, b) => a.localeCompare(b, 'vi'))];
+        return [
+          CATEGORY_ALL,
+          CATEGORY_UNREAD,
+          CATEGORY_SAVED,
+          ...Array.from(set).sort(naturalCompare),
+        ];
       }
 
       function renderCategories() {
@@ -1183,46 +1110,50 @@
           });
           els.categoryBar.appendChild(btn);
         });
-
-        els.categorySuggestions.innerHTML = '';
-        categories.slice(2).forEach((cat) => {
-          const opt = document.createElement('option');
-          opt.value = cat;
-          els.categorySuggestions.appendChild(opt);
-        });
       }
 
       function getFilteredBooks() {
         const q = searchQuery.trim().toLowerCase();
-        const favs = getFavoriteSet();
+        const favs = loadIdSet(STORAGE_FAVORITES);
+        const readSet = loadIdSet(STORAGE_READ);
 
-        const list = books
-          .map((book, index) => ({ book, index }))
-          .filter(({ book }) => {
-            if (selectedCategory === CATEGORY_SAVED) {
-              if (!favs.has(book.embedUrl)) return false;
-            } else if (selectedCategory !== CATEGORY_ALL && book.category !== selectedCategory) {
-              return false;
+        const list = books.filter((book) => {
+          if (selectedCategory === CATEGORY_SAVED) {
+            if (!favs.has(book.id)) return false;
+          } else if (selectedCategory === CATEGORY_UNREAD) {
+            if (readSet.has(book.id)) return false;
+          } else if (selectedCategory !== CATEGORY_ALL && book.category !== selectedCategory) {
+            return false;
+          }
+
+          if (!q) return true;
+          return (
+            book.title.toLowerCase().includes(q) ||
+            book.category.toLowerCase().includes(q)
+          );
+        });
+
+        if (sortMode === 'natural') {
+          list.sort((a, b) => {
+            if (selectedCategory === CATEGORY_ALL || selectedCategory === CATEGORY_UNREAD || selectedCategory === CATEGORY_SAVED) {
+              const catCmp = naturalCompare(a.category, b.category);
+              if (catCmp !== 0) return catCmp;
             }
-            if (!q) return true;
-            return (
-              book.title.toLowerCase().includes(q) ||
-              book.author.toLowerCase().includes(q)
-            );
+            return naturalCompare(a.title, b.title);
           });
-
-        if (sortMode === 'az') {
-          list.sort((a, b) => a.book.title.localeCompare(b.book.title, 'vi'));
         } else if (sortMode === 'za') {
-          list.sort((a, b) => b.book.title.localeCompare(a.book.title, 'vi'));
+          list.sort((a, b) => naturalCompare(b.title, a.title));
         }
+        // 'newest' keeps the order returned by Google Apps Script (sorted by lastUpdated desc)
 
         return list;
       }
 
       function renderBooks() {
         const filtered = getFilteredBooks();
-        const favs = getFavoriteSet();
+        const favs = loadIdSet(STORAGE_FAVORITES);
+        const readSet = loadIdSet(STORAGE_READ);
+
         els.bookCountBadge.textContent = `Hiển thị ${filtered.length} / ${books.length} cuốn sách`;
         els.librarySection.innerHTML = '';
 
@@ -1233,14 +1164,17 @@
           const p = document.createElement('p');
 
           if (books.length === 0) {
-            h2.textContent = 'Thư viện hiện chưa có cuốn sách nào';
-            p.textContent = 'Tải sách lên thư mục Google Drive của bạn rồi bấm "Quét đồng bộ từ Google Drive" ở phía trên.';
+            h2.textContent = 'Thư viện hiện chưa có nội dung';
+            p.textContent = 'Hãy kiểm tra thư mục Google Drive hoặc cấu hình DRIVE_SCANNER_URL.';
           } else if (selectedCategory === CATEGORY_SAVED) {
-            h2.textContent = 'Chưa có cuốn sách nào được đánh dấu lưu';
-            p.textContent = 'Bấm "[Lưu]" bên cạnh cuốn sách bạn thích để thêm vào danh sách đọc riêng.';
+            h2.textContent = 'Chưa có sách nào được lưu';
+            p.textContent = 'Bấm "[Lưu]" bên cạnh cuốn sách để đánh dấu đọc lại sau.';
+          } else if (selectedCategory === CATEGORY_UNREAD) {
+            h2.textContent = 'Bạn đã đọc hết các cuốn trong mục lục';
+            p.textContent = 'Chọn "Tất cả" để xem lại toàn bộ thư viện.';
           } else {
-            h2.textContent = 'Không tìm thấy sách phù hợp';
-            p.textContent = 'Thử đổi từ khóa tìm kiếm hoặc chọn lại thể loại "Tất cả".';
+            h2.textContent = 'Không tìm thấy kết quả phù hợp';
+            p.textContent = 'Thử từ khóa khác hoặc chọn lại "Tất cả".';
           }
 
           empty.appendChild(h2);
@@ -1252,13 +1186,16 @@
         const ul = document.createElement('ul');
         ul.className = 'book-list';
 
-        filtered.forEach(({ book, index }) => {
+        filtered.forEach((book) => {
           const li = document.createElement('li');
           li.className = 'book-item';
 
           const meta = document.createElement('div');
           meta.className = 'book-meta';
-          meta.textContent = `#${book.id} / ${book.category}`;
+          meta.textContent = book.category;
+
+          const titleRow = document.createElement('div');
+          titleRow.className = 'book-title-row';
 
           const titleEl = document.createElement('a');
           titleEl.className = 'book-title';
@@ -1268,10 +1205,14 @@
             e.preventDefault();
             openReader(book);
           });
+          titleRow.appendChild(titleEl);
 
-          const authorEl = document.createElement('div');
-          authorEl.className = 'book-author';
-          authorEl.textContent = `Tác giả: ${book.author}`;
+          if (readSet.has(book.id)) {
+            const readSpan = document.createElement('span');
+            readSpan.className = 'read-tag';
+            readSpan.textContent = '(Đã đọc)';
+            titleRow.appendChild(readSpan);
+          }
 
           const actions = document.createElement('div');
           actions.className = 'book-actions';
@@ -1279,29 +1220,21 @@
           const btnRead = document.createElement('button');
           btnRead.type = 'button';
           btnRead.className = 'btn btn-primary btn-sm';
-          btnRead.textContent = 'Đọc sách';
+          btnRead.textContent = 'Đọc ngay';
           btnRead.addEventListener('click', () => openReader(book));
 
-          const btnEdit = document.createElement('button');
-          btnEdit.type = 'button';
-          btnEdit.className = 'btn btn-sm';
-          btnEdit.textContent = 'Sửa';
-          btnEdit.addEventListener('click', () => openEditModal(index));
-
-          const isSaved = favs.has(book.embedUrl);
+          const isSaved = favs.has(book.id);
           const btnFav = document.createElement('button');
           btnFav.type = 'button';
-          btnFav.className = 'fav-btn' + (isSaved ? ' saved' : '');
+          btnFav.className = 'text-action' + (isSaved ? ' active' : '');
           btnFav.textContent = isSaved ? '[Đã lưu]' : '[Lưu]';
           btnFav.addEventListener('click', () => toggleFavorite(book));
 
           actions.appendChild(btnRead);
-          actions.appendChild(btnEdit);
           actions.appendChild(btnFav);
 
           li.appendChild(meta);
-          li.appendChild(titleEl);
-          li.appendChild(authorEl);
+          li.appendChild(titleRow);
           li.appendChild(actions);
           ul.appendChild(li);
         });
@@ -1309,41 +1242,64 @@
         els.librarySection.appendChild(ul);
       }
 
-      /* ================= READER MODAL ================= */
-      function openReader(book) {
-        const previewUrl = normalizeDriveUrl(book.embedUrl);
-        if (!previewUrl) {
-          showToast('Đường dẫn Google Drive của cuốn sách này không hợp lệ.', 'error');
-          return;
+      /* ================= READER & SERIES NAVIGATION ================= */
+      function computeSeriesForBook(book) {
+        const sameCategory = books
+          .filter((b) => b.category === book.category)
+          .sort((a, b) => naturalCompare(a.title, b.title));
+        const idx = sameCategory.findIndex((b) => b.id === book.id);
+        return { series: sameCategory, index: idx };
+      }
+
+      function updateChapterNav() {
+        if (currentSeries.length > 1 && currentSeriesIndex >= 0) {
+          els.chapterNavGroup.style.display = 'flex';
+          els.btnPrevChapter.disabled = currentSeriesIndex <= 0;
+          els.btnNextChapter.disabled = currentSeriesIndex >= currentSeries.length - 1;
+          els.chapterPositionText.textContent = `${currentSeriesIndex + 1} / ${currentSeries.length}`;
+        } else {
+          els.chapterNavGroup.style.display = 'none';
         }
+      }
 
-        currentReaderBook = book;
+      function openReader(book) {
+        if (!book || !book.embedUrl) return;
+        currentBook = book;
+
+        const { series, index } = computeSeriesForBook(book);
+        currentSeries = series;
+        currentSeriesIndex = index;
+
         els.readerTitle.textContent = book.title;
-        els.readerAuthor.textContent = `${book.author} - ${book.category}`;
-        els.readerOpenTab.href = previewUrl;
-        els.readerFrame.src = previewUrl;
-
+        els.readerOpenTab.href = book.embedUrl;
         els.notesDrawer.classList.remove('open');
         els.notesTextarea.value = getNoteForBook(book);
         els.notesSaveStatus.textContent = 'Tự động lưu';
 
-        els.readerBackdrop.classList.add('open');
-        document.body.style.overflow = 'hidden';
+        els.readerLoading.classList.remove('hidden');
+        els.readerFrame.src = book.embedUrl;
 
+        updateChapterNav();
+
+        document.body.classList.add('reading-mode');
+        markBookRead(book);
         recordRecentBook(book);
+        renderBooks();
 
         try {
-          const nextUrl = `${window.location.pathname}?book=${encodeURIComponent(book.id)}`;
-          window.history.replaceState(null, '', nextUrl);
+          window.history.replaceState(null, '', `${window.location.pathname}?book=${encodeURIComponent(book.id)}`);
         } catch (e) {}
       }
 
       function closeReader() {
-        els.readerBackdrop.classList.remove('open');
+        document.body.classList.remove('reading-mode');
+        els.readerView.classList.remove('header-collapsed');
         els.notesDrawer.classList.remove('open');
         els.readerFrame.src = 'about:blank';
-        document.body.style.overflow = '';
-        currentReaderBook = null;
+        els.readerLoading.classList.add('hidden');
+        currentBook = null;
+        currentSeries = [];
+        currentSeriesIndex = -1;
 
         try {
           if (window.location.search.includes('book=')) {
@@ -1352,188 +1308,116 @@
         } catch (e) {}
       }
 
+      function navigateChapter(delta) {
+        if (!currentBook || currentSeries.length <= 1) return;
+        const targetIdx = currentSeriesIndex + delta;
+        if (targetIdx < 0 || targetIdx >= currentSeries.length) return;
+        openReader(currentSeries[targetIdx]);
+      }
+
       async function shareCurrentBook() {
-        if (!currentReaderBook) return;
-        const shareUrl = `${window.location.origin}${window.location.pathname}?book=${encodeURIComponent(currentReaderBook.id)}`;
+        if (!currentBook) return;
+        const shareUrl = `${window.location.origin}${window.location.pathname}?book=${encodeURIComponent(currentBook.id)}`;
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) {
             await navigator.clipboard.writeText(shareUrl);
-            showToast('Đã sao chép link sách vào bộ nhớ tạm.', 'success');
+            showToast('Đã sao chép link sách.');
             return;
           }
         } catch (e) {}
-
         window.prompt('Sao chép đường dẫn sách bên dưới:', shareUrl);
       }
 
-      /* ================= EDIT METADATA MODAL ================= */
-      function openEditModal(index) {
-        const item = books[index];
-        if (!item) return;
-        els.editBookIndex.value = String(index);
-        els.editTitle.value = item.title;
-        els.editAuthor.value = item.author;
-        els.editCategory.value = item.category;
-        els.editModalBackdrop.classList.add('open');
-        els.editAuthor.focus();
+      /* ================= LIVE SYNC DATA LOADING ================= */
+      function isScannerConfigured() {
+        return /^https:\/\/script\.google\.com\//i.test(DRIVE_SCANNER_URL);
       }
 
-      function closeEditModal() {
-        els.editModalBackdrop.classList.remove('open');
+      function handleDeepLink() {
+        const params = new URLSearchParams(window.location.search);
+        const targetId = params.get('book');
+        if (!targetId) return;
+        const match = books.find((b) => String(b.id) === String(targetId));
+        if (match) openReader(match);
       }
 
-      /* ================= BACKUP & RESTORE (.JSON) ================= */
-      function downloadBackupJson() {
-        const jsonStr = JSON.stringify(books, null, 2) + '\n';
-        const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const today = new Date().toISOString().slice(0, 10);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `books-backup-${today}.json`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-        showToast(`Đã tải bản sao lưu (${books.length} cuốn sách).`, 'success');
+      async function fetchCatalogFromSource() {
+        const useScanner = isScannerConfigured();
+        const url = useScanner
+          ? DRIVE_SCANNER_URL + (DRIVE_SCANNER_URL.includes('?') ? '&' : '?') + 't=' + Date.now()
+          : 'books.json?t=' + Date.now();
+
+        const res = await fetch(url, { cache: 'no-store', redirect: 'follow' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        if (Array.isArray(data)) return normalizeBookList(data);
+        if (data && data.ok === false) throw new Error(data.error || 'Lỗi từ Google Apps Script');
+        if (data && Array.isArray(data.files)) return normalizeBookList(data.files);
+        throw new Error('Định dạng dữ liệu mục lục không hợp lệ.');
       }
 
-      function validateBackupArray(raw) {
-        if (!Array.isArray(raw)) {
-          return { error: 'File sao lưu phải là một mảng JSON hợp lệ.' };
-        }
-        const cleaned = [];
-        for (let i = 0; i < raw.length; i++) {
-          const item = raw[i];
-          if (!item || typeof item !== 'object') {
-            return { error: `Phần tử thứ ${i + 1} trong file JSON không hợp lệ.` };
-          }
-          const title = String(item.title || '').trim();
-          if (!title) {
-            return { error: `Sách thứ ${i + 1} thiếu tiêu đề.` };
-          }
-          const normUrl = normalizeDriveUrl(item.embedUrl || '');
-          if (!normUrl) {
-            return { error: `Sách "${title}" không có đường dẫn Google Drive hợp lệ.` };
-          }
-          cleaned.push({
-            id: String(i + 1),
-            title,
-            author: String(item.author || '').trim() || 'Đang cập nhật',
-            category: String(item.category || '').trim() || 'Tài liệu chung',
-            embedUrl: normUrl,
-          });
-        }
-        return { books: cleaned };
-      }
-
-      /* ================= AUTH & SYNC MODAL ================= */
-      function openAuthModal(action) {
-        pendingAuthAction = action;
-        if (pendingAuthAction === 'auto-scan') {
-          els.authModalTitle.textContent = 'Quét đồng bộ từ Google Drive';
-          els.authDescription.textContent =
-            'Hệ thống sẽ tự động quét thư mục gốc và các thư mục con cấp 1 trên Google Drive, cập nhật thể loại theo tên thư mục con, giữ nguyên tác giả đã sửa và đồng bộ books.json lên GitHub.';
-          els.btnConfirmAuth.textContent = 'Bắt đầu quét và đồng bộ';
-        } else if (pendingAuthAction === 'restore') {
-          const count = pendingRestoreBooks ? pendingRestoreBooks.length : 0;
-          els.authModalTitle.textContent = 'Khôi phục từ file sao lưu .json';
-          els.authDescription.textContent =
-            `Ghi đè danh sách hiện tại bằng ${count} cuốn sách từ file sao lưu và đồng bộ lên GitHub.`;
-          els.btnConfirmAuth.textContent = 'Xác nhận khôi phục';
-        } else {
-          els.authModalTitle.textContent = 'Lưu chỉnh sửa lên GitHub';
-          els.authDescription.textContent =
-            `Lưu thông tin tác giả và thể loại của ${books.length} cuốn sách lên file books.json trên GitHub.`;
-          els.btnConfirmAuth.textContent = 'Xác nhận lưu';
-        }
-        els.inputAdminPass.value = '';
-        els.authBackdrop.classList.add('open');
-        els.inputAdminPass.focus();
-      }
-
-      function closeAuthModal() {
-        els.authBackdrop.classList.remove('open');
-        if (pendingAuthAction === 'restore') {
-          pendingRestoreBooks = null;
-        }
-      }
-
-      /* ================= LOAD BOOKS & DEEP LINK ================= */
-      async function loadBooks() {
+      async function loadCatalog() {
+        let hadSessionCache = false;
         try {
-          const res = await fetch('books.json?t=' + Date.now(), { cache: 'no-store' });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const data = await res.json();
-          if (!Array.isArray(data)) throw new Error('Dữ liệu books.json không phải là mảng JSON.');
-          books = data;
-          reindexBooks();
+          const cachedRaw = sessionStorage.getItem(SESSION_CATALOG);
+          if (cachedRaw) {
+            const cached = JSON.parse(cachedRaw);
+            if (Array.isArray(cached) && cached.length > 0) {
+              books = cached;
+              hadSessionCache = true;
+              renderRecentBooks();
+              renderCategories();
+              renderBooks();
+              handleDeepLink();
+            }
+          }
+        } catch (e) {}
+
+        if (!hadSessionCache) {
+          setStatus('Đang cập nhật mục lục từ thư viện...');
+        }
+
+        try {
+          const freshBooks = await fetchCatalogFromSource();
+          books = freshBooks;
+          try {
+            sessionStorage.setItem(SESSION_CATALOG, JSON.stringify(books));
+          } catch (e) {}
+
+          if (!isScannerConfigured()) {
+            setStatus('Chưa cấu hình DRIVE_SCANNER_URL trong index.html (đang đọc tạm từ books.json).');
+          } else {
+            setStatus('');
+          }
+
           renderRecentBooks();
           renderCategories();
           renderBooks();
 
-          const params = new URLSearchParams(window.location.search);
-          const requestedBookId = params.get('book');
-          if (requestedBookId) {
-            const match = books.find((b) => String(b.id) === String(requestedBookId));
-            if (match) openReader(match);
+          if (!hadSessionCache) {
+            handleDeepLink();
           }
         } catch (err) {
-          showToast(`Không thể tải books.json: ${err.message}`, 'error');
-          books = [];
-          renderRecentBooks();
-          renderCategories();
-          renderBooks();
+          if (!hadSessionCache) {
+            setStatus(`Không thể tải mục lục: ${err.message}`, true);
+            books = [];
+            renderRecentBooks();
+            renderCategories();
+            renderBooks();
+          }
         }
       }
 
-      /* ================= EVENTS ================= */
+      /* ================= EVENTS & KEYBOARD SHORTCUTS ================= */
       els.btnToggleTheme.addEventListener('click', () => {
-        const isCurrentlyDark = document.documentElement.getAttribute('data-theme') === 'dark';
-        applyTheme(isCurrentlyDark ? 'light' : 'dark');
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        applyTheme(isDark ? 'light' : 'dark');
       });
 
       els.searchInput.addEventListener('input', (e) => {
         searchQuery = e.target.value;
         renderBooks();
-      });
-
-      els.btnAutoScan.addEventListener('click', () => openAuthModal('auto-scan'));
-      els.btnSyncMetadata.addEventListener('click', () => openAuthModal('sync'));
-      els.btnBannerSync.addEventListener('click', () => openAuthModal('sync'));
-
-      els.btnBackupJson.addEventListener('click', downloadBackupJson);
-      els.btnRestoreJson.addEventListener('click', () => {
-        els.restoreFileInput.value = '';
-        els.restoreFileInput.click();
-      });
-
-      els.restoreFileInput.addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        if (!file.name.toLowerCase().endsWith('.json')) {
-          showToast('Chỉ chấp nhận file sao lưu định dạng .json.', 'error');
-          return;
-        }
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const parsed = JSON.parse(String(reader.result || ''));
-            const result = validateBackupArray(parsed);
-            if (result.error) {
-              setStatus(result.error, 'error');
-              showToast(result.error, 'error');
-              return;
-            }
-            pendingRestoreBooks = result.books;
-            openAuthModal('restore');
-          } catch {
-            const msg = 'File .json không đúng định dạng JSON hợp lệ.';
-            setStatus(msg, 'error');
-            showToast(msg, 'error');
-          }
-        };
-        reader.readAsText(file, 'utf-8');
       });
 
       els.sortBar.addEventListener('click', (e) => {
@@ -1548,127 +1432,63 @@
         renderBooks();
       });
 
-      els.btnCloseReader.addEventListener('click', closeReader);
+      els.btnBackToList.addEventListener('click', closeReader);
+      els.btnCollapseBar.addEventListener('click', () => els.readerView.classList.add('header-collapsed'));
+      els.btnShowBar.addEventListener('click', () => els.readerView.classList.remove('header-collapsed'));
       els.btnShareBook.addEventListener('click', shareCurrentBook);
+      els.btnPrevChapter.addEventListener('click', () => navigateChapter(-1));
+      els.btnNextChapter.addEventListener('click', () => navigateChapter(1));
+      els.btnWidthWide.addEventListener('click', () => applyReaderWidth('wide'));
+      els.btnWidthNarrow.addEventListener('click', () => applyReaderWidth('narrow'));
+
+      els.readerFrame.addEventListener('load', () => {
+        if (currentBook) {
+          els.readerLoading.classList.add('hidden');
+        }
+      });
+
       els.btnToggleNotes.addEventListener('click', () => {
         const isOpen = els.notesDrawer.classList.toggle('open');
         if (isOpen) els.notesTextarea.focus();
       });
 
       els.notesTextarea.addEventListener('input', () => {
-        if (!currentReaderBook) return;
+        if (!currentBook) return;
         els.notesSaveStatus.textContent = 'Đang lưu...';
         clearTimeout(notesSaveTimer);
         notesSaveTimer = setTimeout(() => {
-          saveNoteForBook(currentReaderBook, els.notesTextarea.value);
+          saveNoteForBook(currentBook, els.notesTextarea.value);
           els.notesSaveStatus.textContent = 'Đã lưu ghi chú';
         }, 250);
       });
 
-      els.btnCloseEditModal.addEventListener('click', closeEditModal);
-      els.btnCancelEdit.addEventListener('click', closeEditModal);
-      els.editModalBackdrop.addEventListener('click', (e) => {
-        if (e.target === els.editModalBackdrop) closeEditModal();
-      });
-
-      els.editForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const idx = parseInt(els.editBookIndex.value, 10);
-        if (idx < 0 || idx >= books.length) return;
-
-        books[idx].author = els.editAuthor.value.trim() || 'Đang cập nhật';
-        books[idx].category = els.editCategory.value.trim() || 'Tài liệu chung';
-
-        setUnsavedChanges(true);
-        renderRecentBooks();
-        renderCategories();
-        renderBooks();
-        closeEditModal();
-
-        const msg = 'Đã sửa thông tin cục bộ. Bấm "Lưu thay đổi" để cập nhật lên GitHub.';
-        setStatus(msg);
-        showToast(msg);
-      });
-
-      els.btnCloseAuthModal.addEventListener('click', closeAuthModal);
-      els.btnCancelAuth.addEventListener('click', closeAuthModal);
-      els.authBackdrop.addEventListener('click', (e) => {
-        if (e.target === els.authBackdrop) closeAuthModal();
-      });
-
-      els.authForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const password = els.inputAdminPass.value;
-        if (!password) return;
-
-        const isAutoScan = pendingAuthAction === 'auto-scan';
-        const isRestore = pendingAuthAction === 'restore';
-        const loadingText = isAutoScan
-          ? 'Đang quét Google Drive và đồng bộ lên GitHub...'
-          : (isRestore ? 'Đang khôi phục dữ liệu lên GitHub...' : 'Đang đồng bộ lên GitHub...');
-
-        els.btnConfirmAuth.disabled = true;
-        els.btnConfirmAuth.textContent = loadingText;
-        setStatus(loadingText);
-
-        try {
-          const payload = isAutoScan
-            ? { action: 'auto-scan', password }
-            : { action: 'sync', password, books: isRestore ? pendingRestoreBooks : books };
-
-          const res = await fetch('/api/sync-books', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-          });
-
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok || !data.ok) {
-            throw new Error(data.error || `Lỗi đồng bộ (HTTP ${res.status})`);
-          }
-
-          if (Array.isArray(data.books)) {
-            books = data.books;
-            reindexBooks();
-            renderRecentBooks();
-            renderCategories();
-            renderBooks();
-          }
-
-          pendingRestoreBooks = null;
-          setUnsavedChanges(false);
-          closeAuthModal();
-
-          const summary = isAutoScan && typeof data.added === 'number'
-            ? `Quét xong ${books.length} cuốn (+${data.added} mới, -${data.removed} đã xóa). Đã lưu! Vui lòng đợi khoảng 20 giây để hệ thống cập nhật cho mọi thiết bị.`
-            : (isRestore
-              ? `Khôi phục thành công ${books.length} cuốn sách! Vui lòng đợi khoảng 20 giây để hệ thống cập nhật cho mọi thiết bị.`
-              : 'Đã lưu! Vui lòng đợi khoảng 20 giây để hệ thống cập nhật cho mọi thiết bị.');
-
-          setStatus(summary, 'success');
-          showToast(summary, 'success');
-        } catch (err) {
-          const errMsg = err.message || 'Đồng bộ thất bại.';
-          setStatus(errMsg, 'error');
-          showToast(errMsg, 'error');
-        } finally {
-          els.btnConfirmAuth.disabled = false;
-          els.btnConfirmAuth.textContent = isAutoScan
-            ? 'Bắt đầu quét và đồng bộ'
-            : (isRestore ? 'Xác nhận khôi phục' : 'Xác nhận lưu');
-        }
-      });
-
       document.addEventListener('keydown', (e) => {
+        if (!document.body.classList.contains('reading-mode')) return;
+        const tag = document.activeElement && document.activeElement.tagName;
+        const isTyping = tag === 'INPUT' || tag === 'TEXTAREA';
+
         if (e.key === 'Escape') {
-          if (els.readerBackdrop.classList.contains('open')) closeReader();
-          if (els.editModalBackdrop.classList.contains('open')) closeEditModal();
-          if (els.authBackdrop.classList.contains('open')) closeAuthModal();
+          e.preventDefault();
+          closeReader();
+          return;
+        }
+        if (isTyping) return;
+
+        if (e.key === 'm' || e.key === 'M') {
+          e.preventDefault();
+          els.readerView.classList.toggle('header-collapsed');
+        } else if (e.altKey && e.key === 'ArrowLeft') {
+          e.preventDefault();
+          navigateChapter(-1);
+        } else if (e.altKey && e.key === 'ArrowRight') {
+          e.preventDefault();
+          navigateChapter(1);
         }
       });
 
       initTheme();
-      loadBooks();
+      initReaderWidth();
+      loadCatalog();
     })();
   </script>
 </body>
