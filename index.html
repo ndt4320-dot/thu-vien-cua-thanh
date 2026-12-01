@@ -281,9 +281,17 @@
     }
 
     .count-label {
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       color: var(--muted);
       white-space: nowrap;
+    }
+
+    .filter-sort-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
     .category-bar {
@@ -291,6 +299,56 @@
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
+      flex: 1;
+    }
+
+    .sort-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .sort-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-bottom: 1px solid transparent;
+      padding: 2px 4px;
+      font-size: 0.82rem;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .sort-btn:hover {
+      color: var(--ink);
+    }
+
+    .sort-btn.active {
+      color: var(--ink);
+      font-weight: 600;
+      border-bottom-color: var(--border-strong);
+    }
+
+    .fav-btn {
+      background: transparent;
+      border: none;
+      padding: 4px 6px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .fav-btn:hover {
+      color: var(--ink);
+    }
+
+    .fav-btn.saved {
+      color: var(--ink);
+      font-weight: 600;
     }
 
     .cat-btn {
@@ -659,6 +717,9 @@
       <div class="header-actions">
         <button type="button" class="btn btn-primary" id="btnAutoScan">Quét đồng bộ từ Google Drive</button>
         <button type="button" class="btn" id="btnSyncMetadata" style="display: none;">Lưu chỉnh sửa lên GitHub</button>
+        <button type="button" class="btn" id="btnBackupJson">Tải bản sao lưu (.json)</button>
+        <button type="button" class="btn" id="btnRestoreJson">Khôi phục từ file .json</button>
+        <input type="file" id="restoreFileInput" accept=".json,application/json" style="display: none;" />
       </div>
     </header>
 
@@ -674,7 +735,7 @@
       <ul class="recent-list" id="recentList"></ul>
     </section>
 
-    <section class="controls" aria-label="Tìm kiếm và phân loại">
+    <section class="controls" aria-label="Tìm kiếm, phân loại và sắp xếp">
       <div class="search-row">
         <input
           type="search"
@@ -683,9 +744,19 @@
           placeholder="Tìm theo tên sách hoặc tác giả..."
           autocomplete="off"
         />
-        <span class="count-label" id="bookCountBadge">0 cuốn sách</span>
+        <span class="count-label" id="bookCountBadge">Hiển thị 0 / 0 cuốn sách</span>
       </div>
-      <div class="category-bar" id="categoryBar" role="tablist" aria-label="Lọc theo thể loại"></div>
+      <div class="filter-sort-row">
+        <div class="category-bar" id="categoryBar" role="tablist" aria-label="Lọc theo thể loại"></div>
+        <div class="sort-bar" id="sortBar" role="group" aria-label="Sắp xếp sách">
+          <span>Sắp xếp:</span>
+          <button type="button" class="sort-btn active" data-sort="newest">Mới cập nhật</button>
+          <span>/</span>
+          <button type="button" class="sort-btn" data-sort="az">Tên A - Z</button>
+          <span>/</span>
+          <button type="button" class="sort-btn" data-sort="za">Tên Z - A</button>
+        </div>
+      </div>
     </section>
 
     <main id="librarySection" aria-live="polite"></main>
@@ -803,20 +874,28 @@
       const STORAGE_THEME = 'tvct_theme';
       const STORAGE_RECENT = 'tvct_recent_books';
       const STORAGE_NOTES = 'tvct_notes_v1';
+      const STORAGE_FAVORITES = 'tvct_favorites_v1';
+      const CATEGORY_ALL = 'Tất cả';
+      const CATEGORY_SAVED = 'Sách đã lưu';
       const DRIVE_ID_REGEX = /^[a-zA-Z0-9_-]{20,}$/;
       const ALLOWED_DRIVE_HOSTS = new Set(['drive.google.com', 'docs.google.com']);
 
       let books = [];
-      let selectedCategory = 'Tất cả';
+      let selectedCategory = CATEGORY_ALL;
+      let sortMode = 'newest';
       let searchQuery = '';
       let currentReaderBook = null;
       let pendingAuthAction = 'auto-scan';
+      let pendingRestoreBooks = null;
       let notesSaveTimer = null;
 
       const els = {
         btnToggleTheme: document.getElementById('btnToggleTheme'),
         btnAutoScan: document.getElementById('btnAutoScan'),
         btnSyncMetadata: document.getElementById('btnSyncMetadata'),
+        btnBackupJson: document.getElementById('btnBackupJson'),
+        btnRestoreJson: document.getElementById('btnRestoreJson'),
+        restoreFileInput: document.getElementById('restoreFileInput'),
         syncBanner: document.getElementById('syncBanner'),
         btnBannerSync: document.getElementById('btnBannerSync'),
         statusLine: document.getElementById('statusLine'),
@@ -827,6 +906,7 @@
         searchInput: document.getElementById('searchInput'),
         bookCountBadge: document.getElementById('bookCountBadge'),
         categoryBar: document.getElementById('categoryBar'),
+        sortBar: document.getElementById('sortBar'),
         categorySuggestions: document.getElementById('categorySuggestions'),
         librarySection: document.getElementById('librarySection'),
 
@@ -1033,6 +1113,35 @@
         } catch (e) {}
       }
 
+      /* ================= FAVORITES ("SÁCH ĐÃ LƯU") ================= */
+      function getFavoriteSet() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_FAVORITES) || '[]');
+          return new Set(Array.isArray(parsed) ? parsed : []);
+        } catch {
+          return new Set();
+        }
+      }
+
+      function saveFavoriteSet(set) {
+        try {
+          localStorage.setItem(STORAGE_FAVORITES, JSON.stringify(Array.from(set)));
+        } catch (e) {}
+      }
+
+      function toggleFavorite(book) {
+        if (!book || !book.embedUrl) return;
+        const favs = getFavoriteSet();
+        if (favs.has(book.embedUrl)) {
+          favs.delete(book.embedUrl);
+        } else {
+          favs.add(book.embedUrl);
+        }
+        saveFavoriteSet(favs);
+        renderCategories();
+        renderBooks();
+      }
+
       /* ================= CATALOG RENDERING ================= */
       function reindexBooks() {
         books = books.map((book, idx) => ({
@@ -1048,15 +1157,15 @@
         const set = new Set();
         books.forEach((b) => {
           const cat = (b.category || 'Tài liệu chung').trim();
-          if (cat) set.add(cat);
+          if (cat && cat !== CATEGORY_ALL && cat !== CATEGORY_SAVED) set.add(cat);
         });
-        return ['Tất cả', ...Array.from(set).sort((a, b) => a.localeCompare(b, 'vi'))];
+        return [CATEGORY_ALL, CATEGORY_SAVED, ...Array.from(set).sort((a, b) => a.localeCompare(b, 'vi'))];
       }
 
       function renderCategories() {
         const categories = getCategories();
         if (!categories.includes(selectedCategory)) {
-          selectedCategory = 'Tất cả';
+          selectedCategory = CATEGORY_ALL;
         }
 
         els.categoryBar.innerHTML = '';
@@ -1076,7 +1185,7 @@
         });
 
         els.categorySuggestions.innerHTML = '';
-        categories.slice(1).forEach((cat) => {
+        categories.slice(2).forEach((cat) => {
           const opt = document.createElement('option');
           opt.value = cat;
           els.categorySuggestions.appendChild(opt);
@@ -1085,22 +1194,36 @@
 
       function getFilteredBooks() {
         const q = searchQuery.trim().toLowerCase();
-        return books
+        const favs = getFavoriteSet();
+
+        const list = books
           .map((book, index) => ({ book, index }))
           .filter(({ book }) => {
-            const matchCategory = selectedCategory === 'Tất cả' || book.category === selectedCategory;
-            if (!matchCategory) return false;
+            if (selectedCategory === CATEGORY_SAVED) {
+              if (!favs.has(book.embedUrl)) return false;
+            } else if (selectedCategory !== CATEGORY_ALL && book.category !== selectedCategory) {
+              return false;
+            }
             if (!q) return true;
             return (
               book.title.toLowerCase().includes(q) ||
               book.author.toLowerCase().includes(q)
             );
           });
+
+        if (sortMode === 'az') {
+          list.sort((a, b) => a.book.title.localeCompare(b.book.title, 'vi'));
+        } else if (sortMode === 'za') {
+          list.sort((a, b) => b.book.title.localeCompare(a.book.title, 'vi'));
+        }
+
+        return list;
       }
 
       function renderBooks() {
         const filtered = getFilteredBooks();
-        els.bookCountBadge.textContent = `${filtered.length} / ${books.length} cuốn sách`;
+        const favs = getFavoriteSet();
+        els.bookCountBadge.textContent = `Hiển thị ${filtered.length} / ${books.length} cuốn sách`;
         els.librarySection.innerHTML = '';
 
         if (filtered.length === 0) {
@@ -1112,6 +1235,9 @@
           if (books.length === 0) {
             h2.textContent = 'Thư viện hiện chưa có cuốn sách nào';
             p.textContent = 'Tải sách lên thư mục Google Drive của bạn rồi bấm "Quét đồng bộ từ Google Drive" ở phía trên.';
+          } else if (selectedCategory === CATEGORY_SAVED) {
+            h2.textContent = 'Chưa có cuốn sách nào được đánh dấu lưu';
+            p.textContent = 'Bấm "[Lưu]" bên cạnh cuốn sách bạn thích để thêm vào danh sách đọc riêng.';
           } else {
             h2.textContent = 'Không tìm thấy sách phù hợp';
             p.textContent = 'Thử đổi từ khóa tìm kiếm hoặc chọn lại thể loại "Tất cả".';
@@ -1162,8 +1288,16 @@
           btnEdit.textContent = 'Sửa';
           btnEdit.addEventListener('click', () => openEditModal(index));
 
+          const isSaved = favs.has(book.embedUrl);
+          const btnFav = document.createElement('button');
+          btnFav.type = 'button';
+          btnFav.className = 'fav-btn' + (isSaved ? ' saved' : '');
+          btnFav.textContent = isSaved ? '[Đã lưu]' : '[Lưu]';
+          btnFav.addEventListener('click', () => toggleFavorite(book));
+
           actions.appendChild(btnRead);
           actions.appendChild(btnEdit);
+          actions.appendChild(btnFav);
 
           li.appendChild(meta);
           li.appendChild(titleEl);
@@ -1248,14 +1382,65 @@
         els.editModalBackdrop.classList.remove('open');
       }
 
+      /* ================= BACKUP & RESTORE (.JSON) ================= */
+      function downloadBackupJson() {
+        const jsonStr = JSON.stringify(books, null, 2) + '\n';
+        const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const today = new Date().toISOString().slice(0, 10);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `books-backup-${today}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast(`Đã tải bản sao lưu (${books.length} cuốn sách).`, 'success');
+      }
+
+      function validateBackupArray(raw) {
+        if (!Array.isArray(raw)) {
+          return { error: 'File sao lưu phải là một mảng JSON hợp lệ.' };
+        }
+        const cleaned = [];
+        for (let i = 0; i < raw.length; i++) {
+          const item = raw[i];
+          if (!item || typeof item !== 'object') {
+            return { error: `Phần tử thứ ${i + 1} trong file JSON không hợp lệ.` };
+          }
+          const title = String(item.title || '').trim();
+          if (!title) {
+            return { error: `Sách thứ ${i + 1} thiếu tiêu đề.` };
+          }
+          const normUrl = normalizeDriveUrl(item.embedUrl || '');
+          if (!normUrl) {
+            return { error: `Sách "${title}" không có đường dẫn Google Drive hợp lệ.` };
+          }
+          cleaned.push({
+            id: String(i + 1),
+            title,
+            author: String(item.author || '').trim() || 'Đang cập nhật',
+            category: String(item.category || '').trim() || 'Tài liệu chung',
+            embedUrl: normUrl,
+          });
+        }
+        return { books: cleaned };
+      }
+
       /* ================= AUTH & SYNC MODAL ================= */
       function openAuthModal(action) {
-        pendingAuthAction = action === 'auto-scan' ? 'auto-scan' : 'sync';
+        pendingAuthAction = action;
         if (pendingAuthAction === 'auto-scan') {
           els.authModalTitle.textContent = 'Quét đồng bộ từ Google Drive';
           els.authDescription.textContent =
-            'Hệ thống sẽ tự động quét thư mục Google Drive, giữ nguyên tác giả/thể loại đã chỉnh sửa của sách cũ, thêm sách mới, loại bỏ sách đã xóa và cập nhật books.json lên GitHub.';
+            'Hệ thống sẽ tự động quét thư mục gốc và các thư mục con cấp 1 trên Google Drive, cập nhật thể loại theo tên thư mục con, giữ nguyên tác giả đã sửa và đồng bộ books.json lên GitHub.';
           els.btnConfirmAuth.textContent = 'Bắt đầu quét và đồng bộ';
+        } else if (pendingAuthAction === 'restore') {
+          const count = pendingRestoreBooks ? pendingRestoreBooks.length : 0;
+          els.authModalTitle.textContent = 'Khôi phục từ file sao lưu .json';
+          els.authDescription.textContent =
+            `Ghi đè danh sách hiện tại bằng ${count} cuốn sách từ file sao lưu và đồng bộ lên GitHub.`;
+          els.btnConfirmAuth.textContent = 'Xác nhận khôi phục';
         } else {
           els.authModalTitle.textContent = 'Lưu chỉnh sửa lên GitHub';
           els.authDescription.textContent =
@@ -1269,6 +1454,9 @@
 
       function closeAuthModal() {
         els.authBackdrop.classList.remove('open');
+        if (pendingAuthAction === 'restore') {
+          pendingRestoreBooks = null;
+        }
       }
 
       /* ================= LOAD BOOKS & DEEP LINK ================= */
@@ -1313,6 +1501,52 @@
       els.btnAutoScan.addEventListener('click', () => openAuthModal('auto-scan'));
       els.btnSyncMetadata.addEventListener('click', () => openAuthModal('sync'));
       els.btnBannerSync.addEventListener('click', () => openAuthModal('sync'));
+
+      els.btnBackupJson.addEventListener('click', downloadBackupJson);
+      els.btnRestoreJson.addEventListener('click', () => {
+        els.restoreFileInput.value = '';
+        els.restoreFileInput.click();
+      });
+
+      els.restoreFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (!file.name.toLowerCase().endsWith('.json')) {
+          showToast('Chỉ chấp nhận file sao lưu định dạng .json.', 'error');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            const result = validateBackupArray(parsed);
+            if (result.error) {
+              setStatus(result.error, 'error');
+              showToast(result.error, 'error');
+              return;
+            }
+            pendingRestoreBooks = result.books;
+            openAuthModal('restore');
+          } catch {
+            const msg = 'File .json không đúng định dạng JSON hợp lệ.';
+            setStatus(msg, 'error');
+            showToast(msg, 'error');
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+      });
+
+      els.sortBar.addEventListener('click', (e) => {
+        const btn = e.target.closest('.sort-btn');
+        if (!btn) return;
+        const nextMode = btn.getAttribute('data-sort');
+        if (!nextMode || nextMode === sortMode) return;
+        sortMode = nextMode;
+        els.sortBar.querySelectorAll('.sort-btn').forEach((b) => {
+          b.classList.toggle('active', b.getAttribute('data-sort') === sortMode);
+        });
+        renderBooks();
+      });
 
       els.btnCloseReader.addEventListener('click', closeReader);
       els.btnShareBook.addEventListener('click', shareCurrentBook);
@@ -1368,9 +1602,10 @@
         if (!password) return;
 
         const isAutoScan = pendingAuthAction === 'auto-scan';
+        const isRestore = pendingAuthAction === 'restore';
         const loadingText = isAutoScan
           ? 'Đang quét Google Drive và đồng bộ lên GitHub...'
-          : 'Đang đồng bộ lên GitHub...';
+          : (isRestore ? 'Đang khôi phục dữ liệu lên GitHub...' : 'Đang đồng bộ lên GitHub...');
 
         els.btnConfirmAuth.disabled = true;
         els.btnConfirmAuth.textContent = loadingText;
@@ -1379,7 +1614,7 @@
         try {
           const payload = isAutoScan
             ? { action: 'auto-scan', password }
-            : { action: 'sync', password, books };
+            : { action: 'sync', password, books: isRestore ? pendingRestoreBooks : books };
 
           const res = await fetch('/api/sync-books', {
             method: 'POST',
@@ -1400,12 +1635,15 @@
             renderBooks();
           }
 
+          pendingRestoreBooks = null;
           setUnsavedChanges(false);
           closeAuthModal();
 
           const summary = isAutoScan && typeof data.added === 'number'
             ? `Quét xong ${books.length} cuốn (+${data.added} mới, -${data.removed} đã xóa). Đã lưu! Vui lòng đợi khoảng 20 giây để hệ thống cập nhật cho mọi thiết bị.`
-            : 'Đã lưu! Vui lòng đợi khoảng 20 giây để hệ thống cập nhật cho mọi thiết bị.';
+            : (isRestore
+              ? `Khôi phục thành công ${books.length} cuốn sách! Vui lòng đợi khoảng 20 giây để hệ thống cập nhật cho mọi thiết bị.`
+              : 'Đã lưu! Vui lòng đợi khoảng 20 giây để hệ thống cập nhật cho mọi thiết bị.');
 
           setStatus(summary, 'success');
           showToast(summary, 'success');
@@ -1415,7 +1653,9 @@
           showToast(errMsg, 'error');
         } finally {
           els.btnConfirmAuth.disabled = false;
-          els.btnConfirmAuth.textContent = isAutoScan ? 'Bắt đầu quét và đồng bộ' : 'Xác nhận lưu';
+          els.btnConfirmAuth.textContent = isAutoScan
+            ? 'Bắt đầu quét và đồng bộ'
+            : (isRestore ? 'Xác nhận khôi phục' : 'Xác nhận lưu');
         }
       });
 
