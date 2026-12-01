@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thư viện của Thành</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #fafafa;
+      --ink: #111111;
+      --muted: #595959;
+      --border: #e5e5e5;
+      --border-strong: #111111;
+      --danger: #b00020;
+      --success: #0b6e4f;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+    }
+
+    /* Header */
+    .site-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 24px;
+      margin-bottom: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .site-title {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .site-subtitle {
+      font-size: 0.94rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons (pure text labels, no icons, no emojis) */
+    .btn {
+      appearance: none;
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      text-decoration: none;
+      line-height: 1.4;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--border-strong);
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    .btn-primary:hover {
+      background: #2b2b2b;
+      border-color: #2b2b2b;
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: var(--border);
+    }
+
+    .btn-danger:hover {
+      border-color: var(--danger);
+      background: #fff5f6;
+    }
+
+    .btn-sm {
+      padding: 4px 10px;
+      font-size: 0.82rem;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Unsaved changes banner */
+    .sync-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      border: 1px solid var(--ink);
+      background: var(--surface);
+      padding: 12px 16px;
+      margin-bottom: 24px;
+      font-size: 0.9rem;
+    }
+
+    .sync-banner.visible {
+      display: flex;
+    }
+
+    /* Search & Category filter */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 0.95rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--border-strong);
+    }
+
+    .count-label {
+      font-size: 0.86rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .category-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cat-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 4px 11px;
+      font-size: 0.84rem;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .cat-btn:hover {
+      color: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .cat-btn.active {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    /* Single-column minimalist book list */
+    .book-list {
+      list-style: none;
+      border-top: 1px solid var(--border);
+    }
+
+    .book-item {
+      border-bottom: 1px solid var(--border);
+      padding: 20px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .book-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+
+    .book-title {
+      font-size: 1.18rem;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      text-decoration: none;
+      line-height: 1.4;
+    }
+
+    .book-title:hover {
+      text-decoration: underline;
+    }
+
+    .book-author {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .book-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+
+    .empty-state {
+      padding: 40px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .empty-state h2 {
+      font-size: 1.05rem;
+      color: var(--ink);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 17, 17, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .reader-modal {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+    }
+
+    .reader-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .reader-info {
+      min-width: 0;
+    }
+
+    .reader-title {
+      font-size: 1rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .reader-author {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .reader-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .reader-frame {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: var(--surface);
+    }
+
+    .dialog-modal {
+      width: 100%;
+      max-width: 520px;
+      background: var(--bg);
+      border: 1px solid var(--ink);
+      display: flex;
+      flex-direction: column;
+      max-height: 92vh;
+    }
+
+    .dialog-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .dialog-header h2 {
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .dialog-body {
+      padding: 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .dialog-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 0.94rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .form-input:focus {
+      border-color: var(--border-strong);
+    }
+
+    .form-hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .url-preview {
+      font-size: 0.8rem;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      word-break: break-all;
+      font-family: Consolas, Monaco, monospace;
+      display: none;
+    }
+
+    .url-preview.valid {
+      display: block;
+      color: var(--success);
+      border-color: var(--success);
+    }
+
+    .url-preview.invalid {
+      display: block;
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 360px;
+    }
+
+    .toast {
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      background: var(--ink);
+      color: var(--bg);
+      border: 1px solid var(--ink);
+    }
+
+    .toast.success {
+      background: var(--success);
+      border-color: var(--success);
+    }
+
+    .toast.error {
+      background: var(--danger);
+      border-color: var(--danger);
+    }
+
+    @media (max-width: 600px) {
+      .page {
+        padding: 24px 16px 60px;
+      }
+      .modal-backdrop {
+        padding: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <div class="header-top">
+        <div>
+          <h1 class="site-title">Thư viện của Thành</h1>
+          <p class="site-subtitle">Lưu trữ và đọc sách trực tiếp qua đường dẫn Google Drive.</p>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn" id="btnAddBook">Thêm sách</button>
+          <button type="button" class="btn btn-primary" id="btnSyncGithub">Lưu thay đổi</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="sync-banner" id="syncBanner" role="status">
+      <span>Có thay đổi cục bộ chưa đồng bộ lên GitHub.</span>
+      <button type="button" class="btn btn-primary btn-sm" id="btnBannerSync">Đồng bộ ngay</button>
+    </div>
+
+    <section class="controls" aria-label="Tìm kiếm và phân loại">
+      <div class="search-row">
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="Tìm theo tên sách hoặc tác giả..."
+          autocomplete="off"
+        />
+        <span class="count-label" id="bookCountBadge">0 cuốn sách</span>
+      </div>
+      <div class="category-bar" id="categoryBar" role="tablist" aria-label="Lọc theo thể loại"></div>
+    </section>
+
+    <main id="librarySection" aria-live="polite"></main>
+  </div>
+
+  <!-- Fullscreen Reader Modal -->
+  <div class="modal-backdrop" id="readerBackdrop" role="dialog" aria-modal="true" aria-labelledby="readerTitle">
+    <div class="reader-modal">
+      <div class="reader-header">
+        <div class="reader-info">
+          <div class="reader-title" id="readerTitle">Đang tải sách...</div>
+          <div class="reader-author" id="readerAuthor"></div>
+        </div>
+        <div class="reader-controls">
+          <a id="readerOpenTab" class="btn btn-sm" href="#" target="_blank" rel="noopener noreferrer">Mở tab mới</a>
+          <button type="button" class="btn btn-primary btn-sm" id="btnCloseReader">Đóng</button>
+        </div>
+      </div>
+      <iframe
+        id="readerFrame"
+        class="reader-frame"
+        src="about:blank"
+        allow="autoplay"
+        title="Trình đọc sách Google Drive"
+      ></iframe>
+    </div>
+  </div>
+
+  <!-- Add / Edit Book Modal (Link-only) -->
+  <div class="modal-backdrop" id="bookFormBackdrop" role="dialog" aria-modal="true" aria-labelledby="bookFormTitle">
+    <div class="dialog-modal">
+      <div class="dialog-header">
+        <h2 id="bookFormTitle">Thêm sách mới</h2>
+        <button type="button" class="btn btn-sm" id="btnCloseBookForm">Đóng</button>
+      </div>
+      <form id="bookForm">
+        <div class="dialog-body">
+          <input type="hidden" id="bookEditIndex" value="-1" />
+
+          <div class="form-group">
+            <label class="form-label" for="inputTitle">Tên sách</label>
+            <input type="text" id="inputTitle" class="form-input" placeholder="Nhập tên cuốn sách" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="inputAuthor">Tác giả</label>
+            <input type="text" id="inputAuthor" class="form-input" placeholder="Mặc định: Đang cập nhật" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="inputCategory">Thể loại</label>
+            <input type="text" id="inputCategory" class="form-input" list="categorySuggestions" placeholder="Mặc định: Tài liệu chung" />
+            <datalist id="categorySuggestions"></datalist>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="inputDriveLink">Đường dẫn Google Drive (Chỉ dán Link hoặc File ID)</label>
+            <input
+              type="text"
+              id="inputDriveLink"
+              class="form-input"
+              placeholder="https://drive.google.com/file/d/.../view hoặc File ID"
+              required
+            />
+            <span class="form-hint">Chỉ chấp nhận đường dẫn Google Drive (/view, /edit, /preview, open?id=...) hoặc File ID thuần.</span>
+            <div class="url-preview" id="urlPreviewBox"></div>
+          </div>
+        </div>
+        <div class="dialog-footer">
+          <button type="button" class="btn" id="btnCancelBookForm">Hủy</button>
+          <button type="submit" class="btn btn-primary" id="btnSubmitBookForm">Lưu vào danh sách</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Sync to GitHub Password Modal -->
+  <div class="modal-backdrop" id="syncBackdrop" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+    <div class="dialog-modal">
+      <div class="dialog-header">
+        <h2 id="syncModalTitle">Xác nhận đồng bộ lên GitHub</h2>
+        <button type="button" class="btn btn-sm" id="btnCloseSyncModal">Đóng</button>
+      </div>
+      <form id="syncForm">
+        <div class="dialog-body">
+          <p style="font-size: 0.92rem; color: var(--muted);">
+            Dữ liệu hiện tại (<strong id="syncBookCount">0</strong> cuốn sách) sẽ được cập nhật vào file <code>books.json</code> trên GitHub qua Vercel API.
+          </p>
+          <div class="form-group">
+            <label class="form-label" for="inputAdminPass">Mật khẩu quản trị (ADMIN_PASS)</label>
+            <input
+              type="password"
+              id="inputAdminPass"
+              class="form-input"
+              placeholder="Nhập mật khẩu xác nhận"
+              required
+              autocomplete="current-password"
+            />
+          </div>
+        </div>
+        <div class="dialog-footer">
+          <button type="button" class="btn" id="btnCancelSync">Hủy</button>
+          <button type="submit" class="btn btn-primary" id="btnConfirmSync">Xác nhận đồng bộ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="assertive"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const DRIVE_ID_REGEX = /^[a-zA-Z0-9_-]{20,}$/;
+      const ALLOWED_DRIVE_HOSTS = new Set(['drive.google.com', 'docs.google.com']);
+
+      let books = [];
+      let selectedCategory = 'Tất cả';
+      let searchQuery = '';
+
+      const els = {
+        librarySection: document.getElementById('librarySection'),
+        bookCountBadge: document.getElementById('bookCountBadge'),
+        categoryBar: document.getElementById('categoryBar'),
+        categorySuggestions: document.getElementById('categorySuggestions'),
+        searchInput: document.getElementById('searchInput'),
+        syncBanner: document.getElementById('syncBanner'),
+        btnAddBook: document.getElementById('btnAddBook'),
+        btnSyncGithub: document.getElementById('btnSyncGithub'),
+        btnBannerSync: document.getElementById('btnBannerSync'),
+
+        readerBackdrop: document.getElementById('readerBackdrop'),
+        readerTitle: document.getElementById('readerTitle'),
+        readerAuthor: document.getElementById('readerAuthor'),
+        readerOpenTab: document.getElementById('readerOpenTab'),
+        readerFrame: document.getElementById('readerFrame'),
+        btnCloseReader: document.getElementById('btnCloseReader'),
+
+        bookFormBackdrop: document.getElementById('bookFormBackdrop'),
+        bookFormTitle: document.getElementById('bookFormTitle'),
+        bookForm: document.getElementById('bookForm'),
+        bookEditIndex: document.getElementById('bookEditIndex'),
+        inputTitle: document.getElementById('inputTitle'),
+        inputAuthor: document.getElementById('inputAuthor'),
+        inputCategory: document.getElementById('inputCategory'),
+        inputDriveLink: document.getElementById('inputDriveLink'),
+        urlPreviewBox: document.getElementById('urlPreviewBox'),
+        btnCloseBookForm: document.getElementById('btnCloseBookForm'),
+        btnCancelBookForm: document.getElementById('btnCancelBookForm'),
+
+        syncBackdrop: document.getElementById('syncBackdrop'),
+        syncForm: document.getElementById('syncForm'),
+        syncBookCount: document.getElementById('syncBookCount'),
+        inputAdminPass: document.getElementById('inputAdminPass'),
+        btnCloseSyncModal: document.getElementById('btnCloseSyncModal'),
+        btnCancelSync: document.getElementById('btnCancelSync'),
+        btnConfirmSync: document.getElementById('btnConfirmSync'),
+
+        toastContainer: document.getElementById('toastContainer'),
+      };
+
+      function extractDriveFileId(input) {
+        if (typeof input !== 'string') return null;
+        const trimmed = input.trim();
+        if (!trimmed) return null;
+
+        if (DRIVE_ID_REGEX.test(trimmed)) {
+          return trimmed;
+        }
+
+        let parsedUrl;
+        try {
+          parsedUrl = new URL(trimmed);
+        } catch {
+          return null;
+        }
+
+        if (!ALLOWED_DRIVE_HOSTS.has(parsedUrl.hostname.toLowerCase())) {
+          return null;
+        }
+
+        const idParam = parsedUrl.searchParams.get('id');
+        if (idParam && /^[a-zA-Z0-9_-]{10,}$/.test(idParam)) {
+          return idParam;
+        }
+
+        const patterns = [
+          /\/file\/d\/([a-zA-Z0-9_-]{10,})/i,
+          /\/d\/([a-zA-Z0-9_-]{10,})/i,
+        ];
+
+        for (const pattern of patterns) {
+          const match = parsedUrl.pathname.match(pattern);
+          if (match && match[1]) {
+            return match[1];
+          }
+        }
+
+        return null;
+      }
+
+      function normalizeDriveUrl(input) {
+        const fileId = extractDriveFileId(input);
+        if (!fileId) return null;
+        return `https://drive.google.com/file/d/${fileId}/preview`;
+      }
+
+      function reindexBooks() {
+        books = books.map((book, idx) => ({
+          id: String(idx + 1),
+          title: String(book.title || '').trim(),
+          author: String(book.author || '').trim() || 'Đang cập nhật',
+          category: String(book.category || '').trim() || 'Tài liệu chung',
+          embedUrl: normalizeDriveUrl(book.embedUrl) || String(book.embedUrl || '').trim(),
+        }));
+      }
+
+      function setUnsavedChanges(flag) {
+        els.syncBanner.classList.toggle('visible', flag);
+      }
+
+      function showToast(message, type) {
+        const toast = document.createElement('div');
+        toast.className = 'toast' + (type ? ' ' + type : '');
+        toast.textContent = message;
+        els.toastContainer.appendChild(toast);
+        setTimeout(() => toast.remove(), 3800);
+      }
+
+      function getCategories() {
+        const set = new Set();
+        books.forEach((b) => {
+          const cat = (b.category || 'Tài liệu chung').trim();
+          if (cat) set.add(cat);
+        });
+        return ['Tất cả', ...Array.from(set).sort((a, b) => a.localeCompare(b, 'vi'))];
+      }
+
+      function renderCategories() {
+        const categories = getCategories();
+        if (!categories.includes(selectedCategory)) {
+          selectedCategory = 'Tất cả';
+        }
+
+        els.categoryBar.innerHTML = '';
+        categories.forEach((cat) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cat-btn' + (cat === selectedCategory ? ' active' : '');
+          btn.textContent = cat;
+          btn.setAttribute('role', 'tab');
+          btn.setAttribute('aria-selected', cat === selectedCategory ? 'true' : 'false');
+          btn.addEventListener('click', () => {
+            selectedCategory = cat;
+            renderCategories();
+            renderBooks();
+          });
+          els.categoryBar.appendChild(btn);
+        });
+
+        els.categorySuggestions.innerHTML = '';
+        categories.slice(1).forEach((cat) => {
+          const opt = document.createElement('option');
+          opt.value = cat;
+          els.categorySuggestions.appendChild(opt);
+        });
+      }
+
+      function getFilteredBooks() {
+        const q = searchQuery.trim().toLowerCase();
+        return books
+          .map((book, index) => ({ book, index }))
+          .filter(({ book }) => {
+            const matchCategory = selectedCategory === 'Tất cả' || book.category === selectedCategory;
+            if (!matchCategory) return false;
+            if (!q) return true;
+            return (
+              book.title.toLowerCase().includes(q) ||
+              book.author.toLowerCase().includes(q)
+            );
+          });
+      }
+
+      function renderBooks() {
+        const filtered = getFilteredBooks();
+        els.bookCountBadge.textContent = `${filtered.length} / ${books.length} cuốn sách`;
+        els.librarySection.innerHTML = '';
+
+        if (filtered.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          const h2 = document.createElement('h2');
+          const p = document.createElement('p');
+
+          if (books.length === 0) {
+            h2.textContent = 'Thư viện hiện chưa có cuốn sách nào';
+            p.textContent = 'Bấm "Thêm sách" để dán đường dẫn Google Drive và lưu vào danh sách.';
+          } else {
+            h2.textContent = 'Không tìm thấy sách phù hợp';
+            p.textContent = 'Thử đổi từ khóa tìm kiếm hoặc chọn lại thể loại "Tất cả".';
+          }
+
+          empty.appendChild(h2);
+          empty.appendChild(p);
+          els.librarySection.appendChild(empty);
+          return;
+        }
+
+        const ul = document.createElement('ul');
+        ul.className = 'book-list';
+
+        filtered.forEach(({ book, index }) => {
+          const li = document.createElement('li');
+          li.className = 'book-item';
+
+          const meta = document.createElement('div');
+          meta.className = 'book-meta';
+          meta.textContent = `#${book.id} / ${book.category}`;
+
+          const titleEl = document.createElement('a');
+          titleEl.className = 'book-title';
+          titleEl.href = '#';
+          titleEl.textContent = book.title;
+          titleEl.addEventListener('click', (e) => {
+            e.preventDefault();
+            openReader(book);
+          });
+
+          const authorEl = document.createElement('div');
+          authorEl.className = 'book-author';
+          authorEl.textContent = `Tác giả: ${book.author}`;
+
+          const actions = document.createElement('div');
+          actions.className = 'book-actions';
+
+          const btnRead = document.createElement('button');
+          btnRead.type = 'button';
+          btnRead.className = 'btn btn-primary btn-sm';
+          btnRead.textContent = 'Đọc sách';
+          btnRead.addEventListener('click', () => openReader(book));
+
+          const btnEdit = document.createElement('button');
+          btnEdit.type = 'button';
+          btnEdit.className = 'btn btn-sm';
+          btnEdit.textContent = 'Sửa';
+          btnEdit.addEventListener('click', () => openBookForm(index));
+
+          const btnDelete = document.createElement('button');
+          btnDelete.type = 'button';
+          btnDelete.className = 'btn btn-danger btn-sm';
+          btnDelete.textContent = 'Xóa';
+          btnDelete.addEventListener('click', () => deleteBook(index));
+
+          actions.appendChild(btnRead);
+          actions.appendChild(btnEdit);
+          actions.appendChild(btnDelete);
+
+          li.appendChild(meta);
+          li.appendChild(titleEl);
+          li.appendChild(authorEl);
+          li.appendChild(actions);
+          ul.appendChild(li);
+        });
+
+        els.librarySection.appendChild(ul);
+      }
+
+      function openReader(book) {
+        const previewUrl = normalizeDriveUrl(book.embedUrl);
+        if (!previewUrl) {
+          showToast('Đường dẫn Google Drive của cuốn sách này không hợp lệ.', 'error');
+          return;
+        }
+        els.readerTitle.textContent = book.title;
+        els.readerAuthor.textContent = `${book.author} - ${book.category}`;
+        els.readerOpenTab.href = previewUrl;
+        els.readerFrame.src = previewUrl;
+        els.readerBackdrop.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeReader() {
+        els.readerBackdrop.classList.remove('open');
+        els.readerFrame.src = 'about:blank';
+        document.body.style.overflow = '';
+      }
+
+      function updateUrlPreview() {
+        const raw = els.inputDriveLink.value.trim();
+        if (!raw) {
+          els.urlPreviewBox.className = 'url-preview';
+          els.urlPreviewBox.textContent = '';
+          return;
+        }
+        const normalized = normalizeDriveUrl(raw);
+        if (normalized) {
+          els.urlPreviewBox.className = 'url-preview valid';
+          els.urlPreviewBox.textContent = `Link chuẩn hóa: ${normalized}`;
+        } else {
+          els.urlPreviewBox.className = 'url-preview invalid';
+          els.urlPreviewBox.textContent = 'Chỉ chấp nhận đường dẫn Google Drive hợp lệ hoặc File ID.';
+        }
+      }
+
+      function openBookForm(editIndex) {
+        els.bookEditIndex.value = String(editIndex);
+        if (editIndex >= 0 && books[editIndex]) {
+          const item = books[editIndex];
+          els.bookFormTitle.textContent = 'Chỉnh sửa thông tin sách';
+          els.inputTitle.value = item.title;
+          els.inputAuthor.value = item.author;
+          els.inputCategory.value = item.category;
+          els.inputDriveLink.value = item.embedUrl;
+        } else {
+          els.bookFormTitle.textContent = 'Thêm sách mới';
+          els.bookForm.reset();
+          els.bookEditIndex.value = '-1';
+        }
+        updateUrlPreview();
+        els.bookFormBackdrop.classList.add('open');
+        els.inputTitle.focus();
+      }
+
+      function closeBookForm() {
+        els.bookFormBackdrop.classList.remove('open');
+      }
+
+      function deleteBook(index) {
+        const target = books[index];
+        if (!target) return;
+        if (!window.confirm(`Xóa cuốn sách "${target.title}" khỏi danh sách?`)) return;
+
+        books.splice(index, 1);
+        reindexBooks();
+        setUnsavedChanges(true);
+        renderCategories();
+        renderBooks();
+        showToast('Đã xóa sách cục bộ. Bấm "Lưu thay đổi" để đồng bộ lên GitHub.');
+      }
+
+      function openSyncModal() {
+        els.syncBookCount.textContent = String(books.length);
+        els.inputAdminPass.value = '';
+        els.syncBackdrop.classList.add('open');
+        els.inputAdminPass.focus();
+      }
+
+      function closeSyncModal() {
+        els.syncBackdrop.classList.remove('open');
+      }
+
+      async function loadBooks() {
+        try {
+          const res = await fetch('books.json?t=' + Date.now(), { cache: 'no-store' });
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+          }
+          const data = await res.json();
+          if (!Array.isArray(data)) {
+            throw new Error('Dữ liệu books.json không phải là mảng JSON.');
+          }
+          books = data;
+          reindexBooks();
+          renderCategories();
+          renderBooks();
+        } catch (err) {
+          showToast(`Không thể tải books.json: ${err.message}`, 'error');
+          books = [];
+          renderCategories();
+          renderBooks();
+        }
+      }
+
+      els.searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderBooks();
+      });
+
+      els.btnAddBook.addEventListener('click', () => openBookForm(-1));
+      els.btnSyncGithub.addEventListener('click', openSyncModal);
+      els.btnBannerSync.addEventListener('click', openSyncModal);
+
+      els.btnCloseReader.addEventListener('click', closeReader);
+      els.readerBackdrop.addEventListener('click', (e) => {
+        if (e.target === els.readerBackdrop) closeReader();
+      });
+
+      els.btnCloseBookForm.addEventListener('click', closeBookForm);
+      els.btnCancelBookForm.addEventListener('click', closeBookForm);
+      els.bookFormBackdrop.addEventListener('click', (e) => {
+        if (e.target === els.bookFormBackdrop) closeBookForm();
+      });
+
+      els.inputDriveLink.addEventListener('input', updateUrlPreview);
+
+      els.bookForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = els.inputTitle.value.trim();
+        const author = els.inputAuthor.value.trim() || 'Đang cập nhật';
+        const category = els.inputCategory.value.trim() || 'Tài liệu chung';
+        const normalizedUrl = normalizeDriveUrl(els.inputDriveLink.value);
+
+        if (!title) {
+          showToast('Vui lòng nhập tên sách.', 'error');
+          return;
+        }
+        if (!normalizedUrl) {
+          showToast('Chỉ chấp nhận đường dẫn Google Drive hợp lệ.', 'error');
+          return;
+        }
+
+        const editIndex = parseInt(els.bookEditIndex.value, 10);
+        const record = {
+          id: '',
+          title,
+          author,
+          category,
+          embedUrl: normalizedUrl,
+        };
+
+        if (editIndex >= 0 && editIndex < books.length) {
+          books[editIndex] = record;
+          showToast('Đã cập nhật sách. Bấm "Lưu thay đổi" để đồng bộ lên GitHub.');
+        } else {
+          books.push(record);
+          showToast('Đã thêm sách mới. Bấm "Lưu thay đổi" để đồng bộ lên GitHub.');
+        }
+
+        reindexBooks();
+        setUnsavedChanges(true);
+        renderCategories();
+        renderBooks();
+        closeBookForm();
+      });
+
+      els.btnCloseSyncModal.addEventListener('click', closeSyncModal);
+      els.btnCancelSync.addEventListener('click', closeSyncModal);
+      els.syncBackdrop.addEventListener('click', (e) => {
+        if (e.target === els.syncBackdrop) closeSyncModal();
+      });
+
+      els.syncForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const password = els.inputAdminPass.value;
+        if (!password) return;
+
+        els.btnConfirmSync.disabled = true;
+        els.btnConfirmSync.textContent = 'Đang đồng bộ...';
+
+        try {
+          const res = await fetch('/api/sync-books', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ password, books }),
+          });
+
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) {
+            throw new Error(data.error || `Lỗi đồng bộ (HTTP ${res.status})`);
+          }
+
+          if (Array.isArray(data.books)) {
+            books = data.books;
+            reindexBooks();
+            renderCategories();
+            renderBooks();
+          }
+
+          setUnsavedChanges(false);
+          closeSyncModal();
+          showToast(`Đồng bộ thành công ${books.length} cuốn sách lên GitHub.`, 'success');
+        } catch (err) {
+          showToast(err.message || 'Đồng bộ thất bại.', 'error');
+        } finally {
+          els.btnConfirmSync.disabled = false;
+          els.btnConfirmSync.textContent = 'Xác nhận đồng bộ';
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (els.readerBackdrop.classList.contains('open')) closeReader();
+          if (els.bookFormBackdrop.classList.contains('open')) closeBookForm();
+          if (els.syncBackdrop.classList.contains('open')) closeSyncModal();
+        }
+      });
+
+      loadBooks();
+    })();
+  </script>
+</body>
+</html>
