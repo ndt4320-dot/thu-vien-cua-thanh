@@ -1,19 +1,21 @@
 /**
  * Google Apps Script - Quét tự động thư mục sách cho "Thư viện của Thành"
  *
- * Phạm vi: CHỈ quét các file nằm trực tiếp trong FOLDER_ID bên dưới.
- * Tuyệt đối không truy cập thư mục gốc, thư mục khác, không tải/sửa/xóa file.
+ * Phạm vi:
+ * - Quét các file nằm trực tiếp trong FOLDER_ID gốc (gán category = "Tài liệu chung").
+ * - Quét thêm các thư mục con cấp 1 nằm bên trong FOLDER_ID gốc, lấy tên thư mục con làm category.
+ * - Tuyệt đối không truy cập thư mục khác, không tải/sửa/xóa file.
  *
  * Cách triển khai:
- * 1. Vào https://script.google.com -> Dự án mới -> dán toàn bộ code này.
- * 2. Nhấn Triển khai (Deploy) -> Triển khai mới (New deployment) -> Ứng dụng web (Web app).
+ * 1. Vào https://script.google.com -> mở dự án cũ (hoặc tạo mới) -> dán toàn bộ code này.
+ * 2. Nhấn Triển khai (Deploy) -> Quản lý các bản triển khai -> tạo phiên bản mới (hoặc Triển khai mới -> Web app).
  *    - Thực thi dưới dạng (Execute as): Tôi (Me)
  *    - Người có quyền truy cập (Who has access): Bất kỳ ai (Anyone)
- * 3. Sao chép URL Web App (dạng https://script.google.com/macros/s/.../exec)
- *    và dán vào biến môi trường DRIVE_SCANNER_URL trên Vercel.
+ * 3. Đảm bảo URL Web App (/exec) đã được gắn vào biến DRIVE_SCANNER_URL trên Vercel.
  */
 
 const FOLDER_ID = '1QVWHmFGb-B0jW8xBtt_RhNmsGPqgwf8v';
+const DEFAULT_CATEGORY = 'Tài liệu chung';
 
 function stripFileExtension(fileName) {
   return String(fileName || '')
@@ -21,37 +23,69 @@ function stripFileExtension(fileName) {
     .trim();
 }
 
+function collectFilesInFolder(folder, categoryName, fromSubfolder, outList) {
+  const files = folder.getFiles();
+  while (files.hasNext()) {
+    const file = files.next();
+    if (file.isTrashed()) continue;
+
+    const fileId = file.getId();
+    const rawName = file.getName();
+    const title = stripFileExtension(rawName) || rawName;
+    const updatedMs = file.getLastUpdated ? file.getLastUpdated().getTime() : 0;
+
+    outList.push({
+      fileId: fileId,
+      title: title,
+      category: categoryName,
+      fromSubfolder: fromSubfolder,
+      updatedMs: updatedMs,
+      embedUrl: 'https://drive.google.com/file/d/' + fileId + '/preview'
+    });
+  }
+}
+
 function doGet() {
   try {
-    const folder = DriveApp.getFolderById(FOLDER_ID);
-    const files = folder.getFiles();
+    const rootFolder = DriveApp.getFolderById(FOLDER_ID);
     const items = [];
 
-    while (files.hasNext()) {
-      const file = files.next();
-      if (file.isTrashed()) continue;
+    // 1. Quet file truc tiep trong thu muc goc
+    collectFilesInFolder(rootFolder, DEFAULT_CATEGORY, false, items);
 
-      const fileId = file.getId();
-      const rawName = file.getName();
-      const title = stripFileExtension(rawName) || rawName;
-
-      items.push({
-        fileId: fileId,
-        title: title,
-        embedUrl: 'https://drive.google.com/file/d/' + fileId + '/preview'
-      });
+    // 2. Quet cac thu muc con cap 1 ben trong thu muc goc
+    const subFolders = rootFolder.getFolders();
+    while (subFolders.hasNext()) {
+      const sub = subFolders.next();
+      if (sub.isTrashed()) continue;
+      const subCategory = String(sub.getName() || '').trim() || DEFAULT_CATEGORY;
+      collectFilesInFolder(sub, subCategory, true, items);
     }
 
+    // Sap xep theo thoi gian cap nhat moi nhat truoc
     items.sort(function (a, b) {
+      if (b.updatedMs !== a.updatedMs) {
+        return b.updatedMs - a.updatedMs;
+      }
       return a.title.localeCompare(b.title, 'vi');
+    });
+
+    const cleanFiles = items.map(function (it) {
+      return {
+        fileId: it.fileId,
+        title: it.title,
+        category: it.category,
+        fromSubfolder: it.fromSubfolder,
+        embedUrl: it.embedUrl
+      };
     });
 
     const payload = {
       ok: true,
       folderId: FOLDER_ID,
-      count: items.length,
+      count: cleanFiles.length,
       scannedAt: new Date().toISOString(),
-      files: items
+      files: cleanFiles
     };
 
     return ContentService
