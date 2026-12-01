@@ -24,7 +24,6 @@
       --btn-primary-bg: #1a1a1a;
       --btn-primary-ink: #ffffff;
       --danger: #b00020;
-      --success: #0b6e4f;
     }
 
     [data-theme="dark"] {
@@ -37,7 +36,6 @@
       --btn-primary-bg: #e4e4e4;
       --btn-primary-ink: #121212;
       --danger: #f28b82;
-      --success: #7fd4b0;
     }
 
     * {
@@ -56,15 +54,15 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* ================= HOME VIEW (BLOG COLUMN) ================= */
-    .page {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 36px 20px 80px;
+    body.reading-active {
+      overflow: hidden;
     }
 
-    body.reading-mode .page {
-      display: none;
+    /* ================= HOME VIEW (BLOG COLUMN) ================= */
+    .page {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 36px 20px 80px;
     }
 
     .site-header {
@@ -119,11 +117,6 @@
     .btn-sm {
       padding: 4px 10px;
       font-size: 0.82rem;
-    }
-
-    .btn:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
     }
 
     .status-line {
@@ -400,194 +393,227 @@
       font-weight: 600;
     }
 
-    /* ================= SEAMLESS BLOG READER VIEW ================= */
-    .reader-view {
+    /* ================= FULLSCREEN CUSTOM READER (#reader-view) ================= */
+    #reader-view {
+      --r-bg: #ffffff;
+      --r-bar-bg: rgba(255, 255, 255, 0.88);
+      --r-surface: #fafafa;
+      --r-ink: #1a1a1a;
+      --r-muted: #6e6e6e;
+      --r-border: #e8e8e8;
+      --r-border-strong: #1a1a1a;
+
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      z-index: 9999;
       display: none;
-      min-height: 100vh;
-      min-height: 100dvh;
-      width: 100%;
-      background: var(--bg);
-      color: var(--ink);
       flex-direction: column;
+      background: var(--r-bg);
+      color: var(--r-ink);
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    body.reading-mode .reader-view {
+    #reader-view[data-tint="warm"] {
+      --r-bg: #f6f1e7;
+      --r-bar-bg: rgba(246, 241, 231, 0.9);
+      --r-surface: #efe8da;
+      --r-ink: #241f1a;
+      --r-muted: #6b6155;
+      --r-border: #dfd6c6;
+      --r-border-strong: #241f1a;
+    }
+
+    #reader-view[data-tint="dark"] {
+      --r-bg: #121212;
+      --r-bar-bg: rgba(18, 18, 18, 0.88);
+      --r-surface: #1b1b1b;
+      --r-ink: #e4e4e4;
+      --r-muted: #9a9a9a;
+      --r-border: #2a2a2a;
+      --r-border-strong: #e4e4e4;
+    }
+
+    body.reading-active #reader-view {
       display: flex;
     }
 
-    .reader-header {
-      height: 44px;
-      min-height: 44px;
+    /* Top Reader Bar (42px translucent minimal bar) */
+    .reader-bar {
+      height: 42px;
+      min-height: 42px;
+      width: 100%;
       padding: 0 14px;
-      border-bottom: 1px solid var(--border);
-      background: var(--bg);
-      display: flex;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
       align-items: center;
-      justify-content: space-between;
       gap: 12px;
-      flex-shrink: 0;
+      background: var(--r-bar-bg);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--r-border);
+      flex: 0 0 42px;
+      z-index: 10;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
     }
 
-    .reader-view.header-collapsed .reader-header {
+    #reader-view.zen-mode .reader-bar {
       display: none;
     }
 
-    .reader-left,
-    .reader-right {
+    .reader-bar-left {
+      min-width: 0;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
+    }
+
+    .reader-bar-center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--r-muted);
+      white-space: nowrap;
+    }
+
+    .reader-bar-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      white-space: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .reader-bar-right::-webkit-scrollbar {
+      display: none;
+    }
+
+    .bar-sep {
+      color: var(--r-border);
+      user-select: none;
       flex-shrink: 0;
     }
 
-    .reader-center {
-      min-width: 0;
-      flex: 1;
-      text-align: center;
-      font-size: 0.92rem;
-      font-weight: 700;
-      color: var(--ink);
+    .reader-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--r-ink);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      min-width: 0;
     }
 
-    .reader-nav-btn {
+    .r-btn {
       appearance: none;
       background: none;
       border: none;
-      padding: 4px 0;
+      padding: 4px 2px;
       font-family: inherit;
       font-size: 0.82rem;
-      color: var(--ink);
+      font-weight: 500;
+      color: var(--r-ink);
       cursor: pointer;
-      white-space: nowrap;
       text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: opacity 0.15s ease;
     }
 
-    .reader-nav-btn:hover {
+    .r-btn:hover {
       text-decoration: underline;
     }
 
-    .reader-nav-btn:disabled {
-      color: var(--muted);
-      opacity: 0.45;
+    .r-btn:disabled {
+      color: var(--r-muted);
+      opacity: 0.4;
       cursor: not-allowed;
       text-decoration: none;
     }
 
-    .reader-subbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 6px 14px;
-      border-bottom: 1px solid var(--border);
-      background: var(--surface);
-      font-size: 0.8rem;
-      color: var(--muted);
-      flex-wrap: wrap;
-      flex-shrink: 0;
+    .r-btn-muted {
+      color: var(--r-muted);
     }
 
-    .reader-view.header-collapsed .reader-subbar {
-      display: none;
+    .r-btn-muted:hover {
+      color: var(--r-ink);
     }
 
-    .reader-subbar-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .btn-restore-bar {
+    /* Zen Mode floating restore label */
+    .zen-restore-btn {
       display: none;
       position: fixed;
-      top: 8px;
-      right: 12px;
-      z-index: 60;
-      background: var(--bg);
-      color: var(--ink);
-      border: 1px solid var(--border-strong);
+      top: 10px;
+      right: 14px;
+      z-index: 10010;
+      appearance: none;
+      background: var(--r-bar-bg);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--r-ink);
+      border: 1px solid var(--r-border);
       padding: 4px 10px;
       font-family: inherit;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
+      font-weight: 500;
       cursor: pointer;
+      opacity: 0.36;
+      transition: opacity 0.2s ease, border-color 0.2s ease;
     }
 
-    .reader-view.header-collapsed .btn-restore-bar {
+    .zen-restore-btn:hover,
+    .zen-restore-btn:focus-visible,
+    .zen-restore-btn:active {
+      opacity: 1;
+      border-color: var(--r-border-strong);
+    }
+
+    #reader-view.zen-mode .zen-restore-btn {
       display: inline-block;
     }
 
-    .notes-drawer {
-      display: none;
-      flex-direction: column;
-      gap: 6px;
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--border);
-      background: var(--surface);
-      flex-shrink: 0;
-    }
-
-    .notes-drawer.open {
-      display: flex;
-    }
-
-    .notes-drawer-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .notes-textarea {
+    /* Reader Body (Guaranteed 100% remaining viewport height) */
+    #reader-body {
+      flex: 1 1 auto;
       width: 100%;
-      max-width: 720px;
-      min-height: 76px;
-      max-height: 200px;
-      resize: vertical;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--ink);
-      font-family: inherit;
-      font-size: 0.88rem;
-      line-height: 1.5;
-      outline: none;
-    }
-
-    .notes-textarea:focus {
-      border-color: var(--border-strong);
-    }
-
-    .reader-stage {
+      height: 100%;
+      min-height: 0;
       position: relative;
-      flex: 1;
-      width: 100%;
-      height: calc(100dvh - 45px);
-      background: var(--bg);
       display: flex;
       justify-content: center;
-      min-height: 0;
-    }
-
-    .reader-view.header-collapsed .reader-stage {
-      height: 100dvh;
+      background: var(--r-bg);
+      overflow: hidden;
+      transition: background-color 0.2s ease;
     }
 
     .reader-frame-wrap {
       position: relative;
       width: 100%;
       height: 100%;
-      max-width: 1000px;
-      background: var(--bg);
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--r-bg);
+      transition: max-width 0.2s ease;
     }
 
-    .reader-frame-wrap.mode-narrow {
-      max-width: 720px;
+    .reader-frame-wrap[data-width="full"] {
+      max-width: 100%;
+    }
+
+    .reader-frame-wrap[data-width="wide"] {
+      max-width: 1080px;
+    }
+
+    .reader-frame-wrap[data-width="blog"] {
+      max-width: 740px;
     }
 
     .reader-loading {
@@ -596,9 +622,10 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: var(--bg);
-      color: var(--muted);
-      font-size: 0.92rem;
+      background: var(--r-bg);
+      color: var(--r-muted);
+      font-size: 0.9rem;
+      letter-spacing: 0.01em;
       pointer-events: none;
       z-index: 2;
     }
@@ -607,55 +634,143 @@
       display: none;
     }
 
-    .reader-frame {
+    #readerFrame {
+      flex: 1 1 auto;
       width: 100%;
       height: 100%;
+      min-height: 0;
       border: none;
       display: block;
-      background: var(--bg);
+      background: var(--r-bg);
+    }
+
+    /* Floating Note Drawer (Does not shrink PDF area) */
+    #floating-notes {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      width: 340px;
+      max-width: calc(100vw - 36px);
+      z-index: 10020;
+      display: none;
+      flex-direction: column;
+      background: var(--r-surface);
+      color: var(--r-ink);
+      border: 1px solid var(--r-border-strong);
+    }
+
+    #floating-notes.open {
+      display: flex;
+    }
+
+    .notes-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--r-border);
+      font-size: 0.8rem;
+      color: var(--r-muted);
+    }
+
+    .notes-head-title {
+      font-weight: 600;
+      color: var(--r-ink);
+    }
+
+    .notes-head-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .notes-textarea {
+      width: 100%;
+      height: 150px;
+      resize: vertical;
+      padding: 10px 12px;
+      border: none;
+      background: var(--r-bg);
+      color: var(--r-ink);
+      font-family: inherit;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      outline: none;
     }
 
     /* Toast */
     .toast-container {
       position: fixed;
       bottom: 18px;
-      right: 18px;
-      z-index: 200;
+      left: 18px;
+      z-index: 10030;
       display: flex;
       flex-direction: column;
       gap: 6px;
-      max-width: 340px;
+      max-width: 320px;
     }
 
     .toast {
-      padding: 8px 12px;
-      font-size: 0.84rem;
+      padding: 7px 12px;
+      font-size: 0.82rem;
       background: var(--btn-primary-bg);
       color: var(--btn-primary-ink);
       border: 1px solid var(--border-strong);
     }
 
-    @media (max-width: 700px) {
-      .page {
-        padding: 24px 16px 60px;
-      }
-      .reader-header {
+    /* ================= RESPONSIVE ================= */
+    @media (max-width: 860px) {
+      .reader-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
         padding: 0 10px;
         gap: 8px;
       }
-      .reader-left,
-      .reader-right {
+      .reader-bar-left {
+        flex: 0 1 36%;
+      }
+      .reader-bar-center {
+        flex: 0 0 auto;
+        gap: 6px;
+      }
+      .reader-bar-right {
+        flex: 1 1 auto;
         gap: 8px;
       }
-      .reader-center {
-        font-size: 0.84rem;
-        text-align: left;
-      }
-      .reader-nav-btn {
+      .r-btn {
         font-size: 0.78rem;
       }
-      .reader-frame-wrap {
+      .reader-title {
+        font-size: 0.82rem;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        padding: 24px 16px 60px;
+      }
+      .reader-bar-left {
+        max-width: 40%;
+      }
+      #floating-notes {
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
         max-width: 100%;
+        height: 35vh;
+        height: 35dvh;
+        min-height: 210px;
+        border-left: none;
+        border-right: none;
+        border-bottom: none;
+      }
+      #floating-notes .notes-textarea {
+        flex: 1 1 auto;
+        height: 100%;
+        resize: none;
       }
     }
   </style>
@@ -705,62 +820,65 @@
     <main id="librarySection" aria-live="polite"></main>
   </div>
 
-  <!-- SEAMLESS READER VIEW -->
-  <section class="reader-view" id="readerView" aria-label="Trình đọc sách">
-    <button type="button" class="btn-restore-bar" id="btnShowBar">Hiện thanh</button>
+  <!-- FULLSCREEN CUSTOM READER VIEW -->
+  <section id="reader-view" data-tint="light" aria-label="Trình đọc toàn màn hình">
+    <button type="button" class="zen-restore-btn" id="btnShowBar">Hiện thanh</button>
 
-    <header class="reader-header">
-      <div class="reader-left">
-        <button type="button" class="reader-nav-btn" id="btnBackToList">Quay lại danh sách</button>
+    <header class="reader-bar" id="reader-bar">
+      <div class="reader-bar-left">
+        <button type="button" class="r-btn" id="btnBackToList">Quay lại</button>
+        <span class="bar-sep" aria-hidden="true">/</span>
+        <span class="reader-title" id="readerTitle">Đang tải...</span>
       </div>
-      <div class="reader-center" id="readerTitle">Đang tải...</div>
-      <div class="reader-right">
-        <button type="button" class="reader-nav-btn" id="btnCollapseBar">Thu gọn thanh</button>
-        <button type="button" class="reader-nav-btn" id="btnToggleNotes">Ghi chú</button>
-        <button type="button" class="reader-nav-btn" id="btnShareBook">Sao chép link</button>
+
+      <div class="reader-bar-center" id="chapterNavGroup" style="display: none;">
+        <button type="button" class="r-btn" id="btnPrevChapter">Tập trước</button>
+        <span id="chapterPositionText"></span>
+        <button type="button" class="r-btn" id="btnNextChapter">Tập sau</button>
+      </div>
+
+      <div class="reader-bar-right">
+        <button type="button" class="r-btn r-btn-muted" id="btnCycleTint" title="Đổi ánh sáng giấy đọc">Nền: Trắng</button>
+        <span class="bar-sep" aria-hidden="true">/</span>
+        <button type="button" class="r-btn r-btn-muted" id="btnCycleWidth" title="Đổi khổ trang đọc">Tràn viền</button>
+        <span class="bar-sep" aria-hidden="true">/</span>
+        <button type="button" class="r-btn" id="btnToggleNotes">Ghi chú</button>
+        <span class="bar-sep" aria-hidden="true">/</span>
+        <button type="button" class="r-btn" id="btnShareBook">Sao chép link</button>
+        <span class="bar-sep" aria-hidden="true">/</span>
+        <a id="readerOpenTab" class="r-btn r-btn-muted" href="#" target="_blank" rel="noopener noreferrer">Mở tab mới</a>
+        <span class="bar-sep" aria-hidden="true">/</span>
+        <button type="button" class="r-btn" id="btnCollapseBar">Ẩn thanh</button>
       </div>
     </header>
 
-    <div class="reader-subbar">
-      <div class="reader-subbar-group" id="chapterNavGroup" style="display: none;">
-        <button type="button" class="reader-nav-btn" id="btnPrevChapter">Tập trước</button>
-        <span id="chapterPositionText"></span>
-        <button type="button" class="reader-nav-btn" id="btnNextChapter">Tập sau</button>
-      </div>
-
-      <div class="reader-subbar-group">
-        <button type="button" class="reader-nav-btn" id="btnWidthWide">Khổ rộng (Truyện tranh)</button>
-        <span>/</span>
-        <button type="button" class="reader-nav-btn" id="btnWidthNarrow">Khổ vừa (Sách chữ)</button>
-        <span>/</span>
-        <a id="readerOpenTab" class="reader-nav-btn" href="#" target="_blank" rel="noopener noreferrer">Mở tab mới</a>
-      </div>
-    </div>
-
-    <div class="notes-drawer" id="notesDrawer">
-      <div class="notes-drawer-top">
-        <span>Ghi chú cá nhân cho cuốn này (lưu trên trình duyệt)</span>
-        <span id="notesSaveStatus">Tự động lưu</span>
-      </div>
-      <textarea
-        id="notesTextarea"
-        class="notes-textarea"
-        placeholder="Ghi nhớ số trang, chi tiết truyện hoặc trích dẫn..."
-      ></textarea>
-    </div>
-
-    <div class="reader-stage">
-      <div class="reader-frame-wrap" id="readerFrameWrap">
+    <div id="reader-body">
+      <div class="reader-frame-wrap" id="readerFrameWrap" data-width="full">
         <div class="reader-loading" id="readerLoading">Đang tải nội dung...</div>
         <iframe
           id="readerFrame"
-          class="reader-frame"
           src="about:blank"
           allow="autoplay"
           title="Trình đọc sách Google Drive"
         ></iframe>
       </div>
     </div>
+
+    <!-- FLOATING NOTE DRAWER -->
+    <aside id="floating-notes" aria-label="Ghi chú nhanh">
+      <div class="notes-head">
+        <span class="notes-head-title">Ghi chú</span>
+        <div class="notes-head-right">
+          <span id="notesSaveStatus">Tự động lưu</span>
+          <button type="button" class="r-btn" id="btnCloseNotes">Đóng</button>
+        </div>
+      </div>
+      <textarea
+        id="notesTextarea"
+        class="notes-textarea"
+        placeholder="Ghi nhớ số trang, chi tiết truyện hoặc trích dẫn..."
+      ></textarea>
+    </aside>
   </section>
 
   <div class="toast-container" id="toastContainer" aria-live="assertive"></div>
@@ -769,7 +887,6 @@
     (function () {
       'use strict';
 
-      // Dan link Web App Google Apps Script (/exec) cua ban vao day:
       const DRIVE_SCANNER_URL = 'https://script.google.com/macros/s/AKfycbwUzoLfx1FwUjNLTLNItGwlFEMDXplSYASZM6w17kgwhbXKsmznfY68TcCUawl7D_0/exec';
 
       const STORAGE_THEME = 'tvct_theme';
@@ -777,12 +894,27 @@
       const STORAGE_NOTES = 'tvct_notes_v1';
       const STORAGE_FAVORITES = 'tvct_favorites_v1';
       const STORAGE_READ = 'tvct_read_v1';
-      const STORAGE_WIDTH = 'tvct_reader_width';
+      const STORAGE_READER_TINT = 'tvct_reader_tint_v1';
+      const STORAGE_READER_WIDTH = 'tvct_reader_width_v2';
       const SESSION_CATALOG = 'tvct_catalog_session_v1';
 
       const CATEGORY_ALL = 'Tất cả';
       const CATEGORY_UNREAD = 'Chưa đọc';
       const CATEGORY_SAVED = 'Sách đã lưu';
+
+      const TINT_ORDER = ['light', 'warm', 'dark'];
+      const TINT_LABELS = {
+        light: 'Nền: Trắng',
+        warm: 'Nền: Giấy ấm',
+        dark: 'Nền: Đêm',
+      };
+
+      const WIDTH_ORDER = ['full', 'wide', 'blog'];
+      const WIDTH_LABELS = {
+        full: 'Tràn viền',
+        wide: 'Khổ rộng',
+        blog: 'Khổ blog',
+      };
 
       const DRIVE_ID_REGEX = /^[a-zA-Z0-9_-]{20,}$/;
       const ALLOWED_DRIVE_HOSTS = new Set(['drive.google.com', 'docs.google.com']);
@@ -794,6 +926,8 @@
       let currentBook = null;
       let currentSeries = [];
       let currentSeriesIndex = -1;
+      let currentTint = 'light';
+      let currentWidth = 'full';
       let notesSaveTimer = null;
 
       const els = {
@@ -807,26 +941,29 @@
         sortBar: document.getElementById('sortBar'),
         librarySection: document.getElementById('librarySection'),
 
-        readerView: document.getElementById('readerView'),
+        readerView: document.getElementById('reader-view'),
         btnShowBar: document.getElementById('btnShowBar'),
         btnBackToList: document.getElementById('btnBackToList'),
         readerTitle: document.getElementById('readerTitle'),
-        btnCollapseBar: document.getElementById('btnCollapseBar'),
-        btnToggleNotes: document.getElementById('btnToggleNotes'),
-        btnShareBook: document.getElementById('btnShareBook'),
         chapterNavGroup: document.getElementById('chapterNavGroup'),
         btnPrevChapter: document.getElementById('btnPrevChapter'),
         chapterPositionText: document.getElementById('chapterPositionText'),
         btnNextChapter: document.getElementById('btnNextChapter'),
-        btnWidthWide: document.getElementById('btnWidthWide'),
-        btnWidthNarrow: document.getElementById('btnWidthNarrow'),
+        btnCycleTint: document.getElementById('btnCycleTint'),
+        btnCycleWidth: document.getElementById('btnCycleWidth'),
+        btnToggleNotes: document.getElementById('btnToggleNotes'),
+        btnShareBook: document.getElementById('btnShareBook'),
         readerOpenTab: document.getElementById('readerOpenTab'),
-        notesDrawer: document.getElementById('notesDrawer'),
-        notesTextarea: document.getElementById('notesTextarea'),
-        notesSaveStatus: document.getElementById('notesSaveStatus'),
+        btnCollapseBar: document.getElementById('btnCollapseBar'),
+
         readerFrameWrap: document.getElementById('readerFrameWrap'),
         readerLoading: document.getElementById('readerLoading'),
         readerFrame: document.getElementById('readerFrame'),
+
+        floatingNotes: document.getElementById('floating-notes'),
+        btnCloseNotes: document.getElementById('btnCloseNotes'),
+        notesTextarea: document.getElementById('notesTextarea'),
+        notesSaveStatus: document.getElementById('notesSaveStatus'),
 
         toastContainer: document.getElementById('toastContainer'),
       };
@@ -910,10 +1047,10 @@
         toast.className = 'toast';
         toast.textContent = message;
         els.toastContainer.appendChild(toast);
-        setTimeout(() => toast.remove(), 3200);
+        setTimeout(() => toast.remove(), 3000);
       }
 
-      /* ================= THEME & WIDTH ================= */
+      /* ================= THEME, PAPER TINT & WIDTH ================= */
       function applyTheme(theme) {
         const isDark = theme === 'dark';
         if (isDark) {
@@ -936,22 +1073,62 @@
         applyTheme(saved);
       }
 
-      function applyReaderWidth(mode) {
-        const isNarrow = mode === 'narrow';
-        els.readerFrameWrap.classList.toggle('mode-narrow', isNarrow);
-        els.btnWidthWide.style.fontWeight = isNarrow ? '400' : '700';
-        els.btnWidthNarrow.style.fontWeight = isNarrow ? '700' : '400';
+      function applyReaderTint(tint, persist) {
+        const safeTint = TINT_ORDER.includes(tint) ? tint : 'light';
+        currentTint = safeTint;
+        els.readerView.setAttribute('data-tint', safeTint);
+        els.btnCycleTint.textContent = TINT_LABELS[safeTint];
+        if (persist) {
+          try {
+            localStorage.setItem(STORAGE_READER_TINT, safeTint);
+          } catch (e) {}
+        }
+      }
+
+      function initReaderTint() {
+        let saved = null;
         try {
-          localStorage.setItem(STORAGE_WIDTH, isNarrow ? 'narrow' : 'wide');
+          saved = localStorage.getItem(STORAGE_READER_TINT);
         } catch (e) {}
+        if (saved && TINT_ORDER.includes(saved)) {
+          applyReaderTint(saved, false);
+        } else {
+          const isDarkHome = document.documentElement.getAttribute('data-theme') === 'dark';
+          applyReaderTint(isDarkHome ? 'dark' : 'light', false);
+        }
+      }
+
+      function cycleReaderTint() {
+        const idx = TINT_ORDER.indexOf(currentTint);
+        const next = TINT_ORDER[(idx + 1) % TINT_ORDER.length];
+        applyReaderTint(next, true);
+      }
+
+      function applyReaderWidth(width, persist) {
+        const safeWidth = WIDTH_ORDER.includes(width) ? width : 'full';
+        currentWidth = safeWidth;
+        els.readerFrameWrap.setAttribute('data-width', safeWidth);
+        els.btnCycleWidth.textContent = WIDTH_LABELS[safeWidth];
+        if (persist) {
+          try {
+            localStorage.setItem(STORAGE_READER_WIDTH, safeWidth);
+          } catch (e) {}
+        }
       }
 
       function initReaderWidth() {
-        let saved = 'wide';
+        let saved = 'full';
         try {
-          if (localStorage.getItem(STORAGE_WIDTH) === 'narrow') saved = 'narrow';
+          const val = localStorage.getItem(STORAGE_READER_WIDTH);
+          if (val && WIDTH_ORDER.includes(val)) saved = val;
         } catch (e) {}
-        applyReaderWidth(saved);
+        applyReaderWidth(saved, false);
+      }
+
+      function cycleReaderWidth() {
+        const idx = WIDTH_ORDER.indexOf(currentWidth);
+        const next = WIDTH_ORDER[(idx + 1) % WIDTH_ORDER.length];
+        applyReaderWidth(next, true);
       }
 
       /* ================= LOCAL STORAGE STATE ================= */
@@ -1036,14 +1213,14 @@
         } catch (e) {}
       }
 
-      /* ================= RENDERING ================= */
+      /* ================= HOME RENDERING ================= */
       function renderRecentBooks() {
         const recentBooks = getRecentIds()
           .map((id) => books.find((b) => b.id === id))
           .filter(Boolean)
           .slice(0, 3);
 
-        els.recentList.innerHTML = '';
+        els.recentList.replaceChildren();
         if (recentBooks.length === 0) {
           els.recentSection.classList.remove('visible');
           return;
@@ -1095,7 +1272,7 @@
           selectedCategory = CATEGORY_ALL;
         }
 
-        els.categoryBar.innerHTML = '';
+        els.categoryBar.replaceChildren();
         categories.forEach((cat) => {
           const btn = document.createElement('button');
           btn.type = 'button';
@@ -1144,7 +1321,6 @@
         } else if (sortMode === 'za') {
           list.sort((a, b) => naturalCompare(b.title, a.title));
         }
-        // 'newest' keeps the order returned by Google Apps Script (sorted by lastUpdated desc)
 
         return list;
       }
@@ -1155,7 +1331,7 @@
         const readSet = loadIdSet(STORAGE_READ);
 
         els.bookCountBadge.textContent = `Hiển thị ${filtered.length} / ${books.length} cuốn sách`;
-        els.librarySection.innerHTML = '';
+        els.librarySection.replaceChildren();
 
         if (filtered.length === 0) {
           const empty = document.createElement('div');
@@ -1165,7 +1341,7 @@
 
           if (books.length === 0) {
             h2.textContent = 'Thư viện hiện chưa có nội dung';
-            p.textContent = 'Hãy kiểm tra thư mục Google Drive hoặc cấu hình DRIVE_SCANNER_URL.';
+            p.textContent = 'Hãy tải file PDF vào thư mục Google Drive của bạn rồi tải lại trang.';
           } else if (selectedCategory === CATEGORY_SAVED) {
             h2.textContent = 'Chưa có sách nào được lưu';
             p.textContent = 'Bấm "[Lưu]" bên cạnh cuốn sách để đánh dấu đọc lại sau.';
@@ -1242,7 +1418,7 @@
         els.librarySection.appendChild(ul);
       }
 
-      /* ================= READER & SERIES NAVIGATION ================= */
+      /* ================= FULLSCREEN READER & SERIES NAV ================= */
       function computeSeriesForBook(book) {
         const sameCategory = books
           .filter((b) => b.category === book.category)
@@ -1271,8 +1447,9 @@
         currentSeriesIndex = index;
 
         els.readerTitle.textContent = book.title;
+        els.readerTitle.title = book.title;
         els.readerOpenTab.href = book.embedUrl;
-        els.notesDrawer.classList.remove('open');
+
         els.notesTextarea.value = getNoteForBook(book);
         els.notesSaveStatus.textContent = 'Tự động lưu';
 
@@ -1281,7 +1458,7 @@
 
         updateChapterNav();
 
-        document.body.classList.add('reading-mode');
+        document.body.classList.add('reading-active');
         markBookRead(book);
         recordRecentBook(book);
         renderBooks();
@@ -1292,9 +1469,9 @@
       }
 
       function closeReader() {
-        document.body.classList.remove('reading-mode');
-        els.readerView.classList.remove('header-collapsed');
-        els.notesDrawer.classList.remove('open');
+        document.body.classList.remove('reading-active');
+        els.readerView.classList.remove('zen-mode');
+        els.floatingNotes.classList.remove('open');
         els.readerFrame.src = 'about:blank';
         els.readerLoading.classList.add('hidden');
         currentBook = null;
@@ -1385,12 +1562,7 @@
             sessionStorage.setItem(SESSION_CATALOG, JSON.stringify(books));
           } catch (e) {}
 
-          if (!isScannerConfigured()) {
-            setStatus('Chưa cấu hình DRIVE_SCANNER_URL trong index.html (đang đọc tạm từ books.json).');
-          } else {
-            setStatus('');
-          }
-
+          setStatus('');
           renderRecentBooks();
           renderCategories();
           renderBooks();
@@ -1412,7 +1584,14 @@
       /* ================= EVENTS & KEYBOARD SHORTCUTS ================= */
       els.btnToggleTheme.addEventListener('click', () => {
         const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-        applyTheme(isDark ? 'light' : 'dark');
+        const nextTheme = isDark ? 'light' : 'dark';
+        applyTheme(nextTheme);
+        // Sync reader tint automatically if user has not manually chosen warm tint
+        try {
+          if (!localStorage.getItem(STORAGE_READER_TINT)) {
+            applyReaderTint(nextTheme, false);
+          }
+        } catch (e) {}
       });
 
       els.searchInput.addEventListener('input', (e) => {
@@ -1433,13 +1612,13 @@
       });
 
       els.btnBackToList.addEventListener('click', closeReader);
-      els.btnCollapseBar.addEventListener('click', () => els.readerView.classList.add('header-collapsed'));
-      els.btnShowBar.addEventListener('click', () => els.readerView.classList.remove('header-collapsed'));
+      els.btnCollapseBar.addEventListener('click', () => els.readerView.classList.add('zen-mode'));
+      els.btnShowBar.addEventListener('click', () => els.readerView.classList.remove('zen-mode'));
+      els.btnCycleTint.addEventListener('click', cycleReaderTint);
+      els.btnCycleWidth.addEventListener('click', cycleReaderWidth);
       els.btnShareBook.addEventListener('click', shareCurrentBook);
       els.btnPrevChapter.addEventListener('click', () => navigateChapter(-1));
       els.btnNextChapter.addEventListener('click', () => navigateChapter(1));
-      els.btnWidthWide.addEventListener('click', () => applyReaderWidth('wide'));
-      els.btnWidthNarrow.addEventListener('click', () => applyReaderWidth('narrow'));
 
       els.readerFrame.addEventListener('load', () => {
         if (currentBook) {
@@ -1448,8 +1627,12 @@
       });
 
       els.btnToggleNotes.addEventListener('click', () => {
-        const isOpen = els.notesDrawer.classList.toggle('open');
+        const isOpen = els.floatingNotes.classList.toggle('open');
         if (isOpen) els.notesTextarea.focus();
+      });
+
+      els.btnCloseNotes.addEventListener('click', () => {
+        els.floatingNotes.classList.remove('open');
       });
 
       els.notesTextarea.addEventListener('input', () => {
@@ -1463,20 +1646,24 @@
       });
 
       document.addEventListener('keydown', (e) => {
-        if (!document.body.classList.contains('reading-mode')) return;
+        if (!document.body.classList.contains('reading-active')) return;
         const tag = document.activeElement && document.activeElement.tagName;
         const isTyping = tag === 'INPUT' || tag === 'TEXTAREA';
 
         if (e.key === 'Escape') {
           e.preventDefault();
-          closeReader();
+          if (els.floatingNotes.classList.contains('open')) {
+            els.floatingNotes.classList.remove('open');
+          } else {
+            closeReader();
+          }
           return;
         }
         if (isTyping) return;
 
         if (e.key === 'm' || e.key === 'M') {
           e.preventDefault();
-          els.readerView.classList.toggle('header-collapsed');
+          els.readerView.classList.toggle('zen-mode');
         } else if (e.altKey && e.key === 'ArrowLeft') {
           e.preventDefault();
           navigateChapter(-1);
@@ -1487,6 +1674,7 @@
       });
 
       initTheme();
+      initReaderTint();
       initReaderWidth();
       loadCatalog();
     })();
