@@ -1,22 +1,22 @@
 # Thư viện của Thành
 
-Thư viện đọc sách và truyện tranh PDF phong cách blog chữ tối giản, tự động đồng bộ trực tiếp từ Google Drive cho mọi thiết bị (không cần backend, không cần nút quản lý thủ công).
+Hệ thống đọc truyện tranh và sách chữ PDF tốc độ cao phong cách blog chữ tối giản, phát trực tuyến (Streaming HTTP Range 64KB/chunk) trực tiếp từ **Google Cloud Storage (GCS)** bằng **PDF.js** — không cần backend, không cần Apps Script hay đồng bộ thủ công.
 
-## Cấu trúc dự án
+## Quy tắc tạo Bucket miễn phí (Google Cloud Always Free)
 
-- `index.html`: Toàn bộ giao diện đọc thuần chữ (Sáng/Tối, Đọc tiếp, Đánh dấu đã đọc, Lọc Chưa đọc / Sách đã lưu, Sắp xếp tự nhiên theo tập, Trình đọc liền mạch 100dvh, Khổ rộng Truyện tranh / Khổ vừa Sách chữ, Chuyển Tập trước/Tập sau, Ghi chú cá nhân, Chia sẻ link `?book=[id]`, phím tắt `Esc`, `M`, `Alt+Left/Right`).
-- `google-apps-script.js`: Mã Google Apps Script quét duy nhất thư mục `1QVWHmFGb-B0jW8xBtt_RhNmsGPqgwf8v` và các thư mục con cấp 1 (tên thư mục con tự động làm `category`).
-- `books.json` & `vercel.json`: Bản dự phòng tĩnh nếu chưa gắn `DRIVE_SCANNER_URL`.
+- **Vùng (Location type: Region):** Chọn 1 trong 3 vùng Mỹ thuộc gói Always Free: `us-central1`, `us-east1`, hoặc `us-west1`.
+- **Storage class:** `Standard` (miễn phí **5 GB** lưu trữ / tháng và **100 GB** băng thông tải ra / tháng).
+- **Quyền đọc công khai:** Cấp quyền `Storage Object Viewer` cho `allUsers` trên Bucket để web đọc được mục lục JSON và stream từng trang PDF.
+- **Phân loại tự động:** File `.pdf` đặt trong thư mục con (ví dụ `One Piece/Tap 001.pdf`) tự động nhận `One Piece` làm thể loại; file nằm ngoài cùng nhận thể loại `"Tài liệu chung"`. Mọi định dạng khác ngoài `.pdf` đều bị bỏ qua.
 
-## Kích hoạt đồng bộ tự động từ Google Drive
+## Cấu hình CORS cho Google Cloud Storage
 
-1. Truy cập https://script.google.com bằng tài khoản Google chứa thư mục sách (`1QVWHmFGb-B0jW8xBtt_RhNmsGPqgwf8v`) và tạo **Dự án mới**.
-2. Dán toàn bộ nội dung file `google-apps-script.js` vào trình soạn thảo rồi lưu lại.
-3. Chọn **Triển khai (Deploy) -> Triển khai mới (New deployment) -> Ứng dụng web (Web app)**:
-   - **Thực thi dưới dạng (Execute as):** Tôi (`Me`)
-   - **Người có quyền truy cập (Who has access):** Bất kỳ ai (`Anyone`)
-4. Sao chép đường link Web App (`/exec`), mở file `index.html` và dán thay cho chuỗi `[DÁN_LINK_WEB_APP_GOOGLE_APPS_SCRIPT_CỦA_BẠN]` ở biến `DRIVE_SCANNER_URL`, rồi đẩy lên GitHub để Vercel tự cập nhật.
+Chạy đúng 1 dòng lệnh sau để bật HTTP Range Streaming cho PDF.js:
 
-## Cách thêm sách/truyện mới hằng ngày
+```bash
+gcloud storage buckets update gs://[TEN_BUCKET_CUA_BAN] --cors-file=cors.json
+```
 
-Chỉ cần tải file PDF vào thư mục gốc (hoặc tạo thư mục con đặt theo tên bộ truyện/thể loại bên trong `1QVWHmFGb-B0jW8xBtt_RhNmsGPqgwf8v`) trên Google Drive. Mọi điện thoại và máy tính mở lại trang web sẽ tự động thấy danh sách mới nhất giống nhau 100%.
+## Kết nối Bucket với trang web
+
+Mở file `index.html`, thay chuỗi `[TEN_BUCKET_CUA_BAN]` ở biến `GCS_BUCKET_NAME` bằng tên Bucket thật của bạn rồi đẩy lên GitHub để Vercel tự động cập nhật.
