@@ -879,7 +879,7 @@
     <header class="site-header">
       <div>
         <h1 class="site-title">Thư viện của Thành</h1>
-        <p class="site-subtitle">Đọc truyện tranh và sách chữ PDF trực tuyến, phát trực tiếp từ Google Cloud Storage.</p>
+        <p class="site-subtitle">Đọc truyện tranh và sách chữ PDF tốc độ cao với trình đọc tùy chỉnh, đồng bộ tự động từ Google Drive.</p>
       </div>
       <button type="button" class="btn btn-sm" id="btnToggleTheme">Giao diện: Sáng</button>
     </header>
@@ -955,6 +955,8 @@
         <span class="bar-sep" aria-hidden="true">/</span>
         <button type="button" class="r-btn" id="btnShareBook">Sao chép link</button>
         <span class="bar-sep" aria-hidden="true">/</span>
+        <a id="readerOpenTab" class="r-btn r-btn-muted" href="#" target="_blank" rel="noopener noreferrer">Mở Drive</a>
+        <span class="bar-sep" aria-hidden="true">/</span>
         <button type="button" class="r-btn" id="btnCollapseBar">Ẩn thanh</button>
       </div>
     </header>
@@ -1005,8 +1007,8 @@
     (function () {
       'use strict';
 
-      // Thay [TEN_BUCKET_CUA_BAN] bang ten Google Cloud Storage Bucket cua ban:
-      const GCS_BUCKET_NAME = '[TEN_BUCKET_CUA_BAN]';
+      const CATALOG_ENDPOINT = '/api/catalog';
+      const PDF_PROXY_ENDPOINT = '/api/pdf';
       const PDFJS_CDN_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174';
 
       const STORAGE_THEME = 'tvct_theme';
@@ -1018,7 +1020,7 @@
       const STORAGE_READ_MODE = 'tvct_read_mode_v1';
       const STORAGE_READER_TINT = 'tvct_reader_tint_v1';
       const STORAGE_READER_WIDTH = 'tvct_reader_width_v2';
-      const SESSION_CATALOG = 'tvct_gcs_catalog_v1';
+      const SESSION_CATALOG = 'tvct_drive_catalog_v2';
 
       const CATEGORY_ALL = 'Tất cả';
       const CATEGORY_UNREAD = 'Chưa đọc';
@@ -1096,6 +1098,7 @@
         btnCycleWidth: document.getElementById('btnCycleWidth'),
         btnToggleNotes: document.getElementById('btnToggleNotes'),
         btnShareBook: document.getElementById('btnShareBook'),
+        readerOpenTab: document.getElementById('readerOpenTab'),
         btnCollapseBar: document.getElementById('btnCollapseBar'),
 
         readerBody: document.getElementById('reader-body'),
@@ -1120,6 +1123,9 @@
       };
 
       /* ================= HELPERS ================= */
+      const DRIVE_ID_REGEX = /^[a-zA-Z0-9_-]{20,64}$/;
+      const ALLOWED_DRIVE_HOSTS = new Set(['drive.google.com', 'docs.google.com']);
+
       function naturalCompare(a, b) {
         return String(a || '').localeCompare(String(b || ''), undefined, {
           numeric: true,
@@ -1127,48 +1133,63 @@
         });
       }
 
-      function isBucketConfigured() {
-        const name = String(GCS_BUCKET_NAME || '').trim();
-        return Boolean(name) && name !== '[TEN_BUCKET_CUA_BAN]' && /^[a-z0-9._-]+$/i.test(name);
+      function extractDriveFileId(input) {
+        if (typeof input !== 'string') return null;
+        const trimmed = input.trim();
+        if (!trimmed) return null;
+        if (DRIVE_ID_REGEX.test(trimmed)) return trimmed;
+
+        let parsedUrl;
+        try {
+          parsedUrl = new URL(trimmed);
+        } catch {
+          return null;
+        }
+        if (!ALLOWED_DRIVE_HOSTS.has(parsedUrl.hostname.toLowerCase())) return null;
+
+        const idParam = parsedUrl.searchParams.get('id');
+        if (idParam && DRIVE_ID_REGEX.test(idParam)) return idParam;
+
+        const patterns = [
+          /\/file\/d\/([a-zA-Z0-9_-]{20,64})/i,
+          /\/d\/([a-zA-Z0-9_-]{20,64})/i,
+        ];
+        for (const p of patterns) {
+          const m = parsedUrl.pathname.match(p);
+          if (m && m[1]) return m[1];
+        }
+        return null;
       }
 
-      function buildGcsStreamUrl(bucketName, objectName) {
-        const encodedPath = String(objectName)
-          .split('/')
-          .map(encodeURIComponent)
-          .join('/');
-        return `https://storage.googleapis.com/${encodeURIComponent(bucketName)}/${encodedPath}`;
-      }
-
-      function parseGcsItems(items, bucketName) {
-        if (!Array.isArray(items)) return [];
+      function parseDriveCatalogItems(rawList) {
+        if (!Array.isArray(rawList)) return [];
         const result = [];
         const seen = new Set();
 
-        for (const obj of items) {
-          if (!obj || typeof obj.name !== 'string') continue;
-          const rawName = obj.name.trim();
-          if (!rawName || rawName.endsWith('/')) continue;
-          if (!/\.pdf$/i.test(rawName)) continue;
-          if (seen.has(rawName)) continue;
-          seen.add(rawName);
+        rawList.forEach((item, idx) => {
+          if (!item || typeof item !== 'object') return;
+          const fileId = extractDriveFileId(item.fileId || item.embedUrl || item.id || '');
+          if (!fileId || seen.has(fileId)) return;
+          seen.add(fileId);
 
-          const segments = rawName.split('/').filter(Boolean);
-          if (segments.length === 0) continue;
+          const title = String(item.title || '').trim();
+          if (!title) return;
 
-          const category = segments.length >= 2 ? segments[0].trim() : 'Tài liệu chung';
-          const fileName = segments[segments.length - 1];
-          const title = fileName.replace(/\.pdf$/i, '').trim() || fileName;
-          const updatedMs = Date.parse(obj.updated || obj.timeCreated || '') || 0;
+          const rawId = typeof item.id === 'string' || typeof item.id === 'number'
+            ? String(item.id).trim()
+            : '';
+          const safeId = /^[a-zA-Z0-9_-]{1,64}$/.test(rawId) ? rawId : fileId;
 
           result.push({
-            id: rawName,
+            id: safeId,
+            fileId,
             title,
-            category: category || 'Tài liệu chung',
-            streamUrl: buildGcsStreamUrl(bucketName, rawName),
-            updatedMs,
+            category: String(item.category || '').trim() || 'Tài liệu chung',
+            streamUrl: `${PDF_PROXY_ENDPOINT}?id=${encodeURIComponent(fileId)}`,
+            drivePreviewUrl: `https://drive.google.com/file/d/${fileId}/preview`,
+            orderIndex: idx,
           });
-        }
+        });
 
         return result;
       }
@@ -1479,11 +1500,10 @@
         });
 
         if (sortMode === 'newest') {
-          list.sort((a, b) => (b.updatedMs - a.updatedMs) || naturalCompare(a.title, b.title));
+          list.sort((a, b) => a.orderIndex - b.orderIndex);
         } else if (sortMode === 'za') {
           list.sort((a, b) => naturalCompare(b.title, a.title));
         } else {
-          // 'az' — Natural Sort grouped nicely by category when viewing All/Unread/Saved
           list.sort((a, b) => {
             if (selectedCategory === CATEGORY_ALL || selectedCategory === CATEGORY_UNREAD || selectedCategory === CATEGORY_SAVED) {
               const catCmp = naturalCompare(a.category, b.category);
@@ -1510,12 +1530,9 @@
           const h2 = document.createElement('h2');
           const p = document.createElement('p');
 
-          if (!isBucketConfigured()) {
-            h2.textContent = 'Chưa cấu hình Google Cloud Storage Bucket';
-            p.textContent = 'Mở file index.html và thay [TEN_BUCKET_CUA_BAN] ở biến GCS_BUCKET_NAME bằng tên Bucket công khai của bạn.';
-          } else if (books.length === 0) {
+          if (books.length === 0) {
             h2.textContent = 'Thư viện hiện chưa có file PDF nào';
-            p.textContent = 'Hãy tải các tập PDF lên Google Cloud Storage Bucket rồi tải lại trang.';
+            p.textContent = 'Hãy tải các tập PDF vào thư mục Google Drive của bạn rồi tải lại trang.';
           } else if (selectedCategory === CATEGORY_SAVED) {
             h2.textContent = 'Chưa có sách nào được lưu';
             p.textContent = 'Bấm "[Lưu]" bên cạnh cuốn sách để đánh dấu đọc lại sau.';
@@ -1898,6 +1915,7 @@
 
         els.readerTitle.textContent = book.title;
         els.readerTitle.title = book.title;
+        els.readerOpenTab.href = book.drivePreviewUrl;
         els.notesTextarea.value = getNoteForBook(book);
         els.notesSaveStatus.textContent = 'Tự động lưu';
         els.pageIndicatorText.textContent = 'Đang mở...';
@@ -1924,14 +1942,32 @@
         setReaderOverlay('Đang kết nối luồng PDF...');
 
         try {
-          pdfLoadingTask = window.pdfjsLib.getDocument({
+          // Probe exact file length via HEAD (1 byte upstream) so PDF.js uses pure 256KB HTTP Range chunks
+          // This allows large 50MB-200MB+ PDFs to stream smoothly through Vercel without hitting the 4.5MB limit.
+          const docParams = {
             url: book.streamUrl,
             disableAutoFetch: true,
             disableStream: false,
-            rangeChunkSize: 65536,
+            disableRange: false,
+            rangeChunkSize: 262144,
             cMapUrl: `${PDFJS_CDN_BASE}/cmaps/`,
             cMapPacked: true,
-          });
+          };
+
+          try {
+            const headRes = await fetch(book.streamUrl, { method: 'HEAD' });
+            if (seq !== loadSequence) return;
+            if (headRes.ok) {
+              const totalLen = parseInt(headRes.headers.get('content-length') || '', 10);
+              const acceptRanges = String(headRes.headers.get('accept-ranges') || '').toLowerCase();
+              if (acceptRanges === 'bytes' && Number.isFinite(totalLen) && totalLen > 0) {
+                docParams.length = totalLen;
+                docParams.disableStream = true;
+              }
+            }
+          } catch (e) {}
+
+          pdfLoadingTask = window.pdfjsLib.getDocument(docParams);
 
           const loadedDoc = await pdfLoadingTask.promise;
           if (seq !== loadSequence) {
@@ -1954,7 +1990,7 @@
         } catch (err) {
           if (seq !== loadSequence) return;
           setReaderOverlay(
-            `Không thể mở file PDF (${err && err.message ? err.message : 'Lỗi kết nối / CORS GCS'}).`,
+            `Không thể mở luồng PDF tùy chỉnh (${err && err.message ? err.message : 'Lỗi kết nối'}). Bạn có thể thử bấm "Mở Drive" ở góc trên phải.`,
             true
           );
         }
@@ -2008,46 +2044,28 @@
         window.prompt('Sao chép đường dẫn sách bên dưới:', shareUrl);
       }
 
-      /* ================= GCS CATALOG FETCHING ================= */
-      async function fetchAllGcsObjects(bucketName) {
-        const allItems = [];
-        let pageToken = '';
-        const cacheBuster = Date.now();
-
-        do {
-          const params = new URLSearchParams({ t: String(cacheBuster) });
-          if (pageToken) params.set('pageToken', pageToken);
-          const url = `https://storage.googleapis.com/storage/v1/b/${encodeURIComponent(bucketName)}/o?${params.toString()}`;
-          const res = await fetch(url, { cache: 'no-store' });
-          if (!res.ok) throw new Error(`GCS HTTP ${res.status}`);
-          const data = await res.json();
-          if (Array.isArray(data.items)) {
-            allItems.push(...data.items);
-          }
-          pageToken = data.nextPageToken || '';
-        } while (pageToken);
-
-        return parseGcsItems(allItems, bucketName);
+      /* ================= DRIVE CATALOG FETCHING ================= */
+      async function fetchDriveCatalog() {
+        const res = await fetch(`${CATALOG_ENDPOINT}?t=${Date.now()}`, {
+          cache: 'no-store',
+          redirect: 'follow',
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (Array.isArray(data)) return parseDriveCatalogItems(data);
+        if (data && Array.isArray(data.files)) return parseDriveCatalogItems(data.files);
+        throw new Error('Định dạng mục lục không hợp lệ.');
       }
 
       function handleDeepLink() {
         const params = new URLSearchParams(window.location.search);
         const targetId = params.get('book');
         if (!targetId) return;
-        const match = books.find((b) => b.id === targetId);
+        const match = books.find((b) => b.id === targetId || b.fileId === targetId);
         if (match) openReader(match);
       }
 
       async function loadCatalog() {
-        if (!isBucketConfigured()) {
-          setStatus('Chưa cấu hình tên Bucket Google Cloud Storage (GCS_BUCKET_NAME) trong index.html.');
-          books = [];
-          renderRecentBooks();
-          renderCategories();
-          renderBooks();
-          return;
-        }
-
         let hadCache = false;
         try {
           const cachedRaw = sessionStorage.getItem(SESSION_CATALOG);
@@ -2065,11 +2083,11 @@
         } catch (e) {}
 
         if (!hadCache) {
-          setStatus('Đang cập nhật mục lục từ Google Cloud Storage...');
+          setStatus('Đang cập nhật mục lục từ Google Drive...');
         }
 
         try {
-          const fresh = await fetchAllGcsObjects(GCS_BUCKET_NAME.trim());
+          const fresh = await fetchDriveCatalog();
           books = fresh;
           try {
             sessionStorage.setItem(SESSION_CATALOG, JSON.stringify(books));
@@ -2081,7 +2099,7 @@
           if (!hadCache) handleDeepLink();
         } catch (err) {
           if (!hadCache) {
-            setStatus(`Không thể tải mục lục GCS: ${err.message}`, true);
+            setStatus(`Không thể tải mục lục: ${err.message}`, true);
             books = [];
             renderRecentBooks();
             renderCategories();
