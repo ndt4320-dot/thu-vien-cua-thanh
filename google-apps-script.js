@@ -72,6 +72,7 @@ function doGet() {
 
     const cleanFiles = items.map(function (it) {
       return {
+        id: it.fileId,
         fileId: it.fileId,
         title: it.title,
         category: it.category,
