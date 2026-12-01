@@ -9,7 +9,7 @@
 - `api/sync-books.js`: Vercel Serverless Function xác thực `ADMIN_PASS`, hỗ trợ:
   - `action: "auto-scan"`: Gọi `DRIVE_SCANNER_URL` để quét thư mục Drive, tự động giữ lại `author` và `category` của sách cũ, thêm sách mới, loại bỏ sách đã xóa trên Drive, rồi ghi đè `books.json` trên GitHub.
   - Lưu chỉnh sửa `author` / `category` từ giao diện web lên GitHub.
-- `google-apps-script.js`: Mã Google Apps Script quét duy nhất thư mục `1QVWHmFGb-B0jW8xBtt_RhNmsGPqgwf8v` và trả về JSON.
+- `google-apps-script.js`: Mã Google Apps Script quét duy nhất thư mục `1QVWHmFGb-B0jW8xBtt_RhNmsGPqgwf8v` (file trực tiếp nhận thể loại `"Tài liệu chung"`, file nằm trong thư mục con cấp 1 tự động lấy tên thư mục con làm thể loại `category`) và trả về JSON.
 - `vercel.json`: Tắt cache (`Cache-Control: no-store, max-age=0`) cho `/books.json`.
 
 ## Cài đặt Google Apps Script (Quét Drive tự động)
