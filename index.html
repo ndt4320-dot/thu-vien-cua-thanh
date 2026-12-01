@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>Thư viện của Thành</title>
   <script>
     (function () {
@@ -391,6 +392,19 @@
       color: var(--ink);
       margin-bottom: 6px;
       font-weight: 600;
+    }
+
+    .site-footer {
+      margin-top: 40px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--muted);
     }
 
     /* ================= FULLSCREEN CUSTOM READER (#reader-view) ================= */
@@ -818,6 +832,11 @@
     </section>
 
     <main id="librarySection" aria-live="polite"></main>
+
+    <footer class="site-footer">
+      <span>Thư viện cá nhân — Lịch sử đọc và ghi chú chỉ lưu trên trình duyệt này.</span>
+      <button type="button" class="text-action" id="btnClearLocalData">Xóa dữ liệu cục bộ</button>
+    </footer>
   </div>
 
   <!-- FULLSCREEN CUSTOM READER VIEW -->
@@ -887,7 +906,7 @@
     (function () {
       'use strict';
 
-      const DRIVE_SCANNER_URL = 'https://script.google.com/macros/s/AKfycbwUzoLfx1FwUjNLTLNItGwlFEMDXplSYASZM6w17kgwhbXKsmznfY68TcCUawl7D_0/exec';
+      const CATALOG_ENDPOINT = '/api/catalog';
 
       const STORAGE_THEME = 'tvct_theme';
       const STORAGE_RECENT = 'tvct_recent_books';
@@ -940,6 +959,7 @@
         categoryBar: document.getElementById('categoryBar'),
         sortBar: document.getElementById('sortBar'),
         librarySection: document.getElementById('librarySection'),
+        btnClearLocalData: document.getElementById('btnClearLocalData'),
 
         readerView: document.getElementById('reader-view'),
         btnShowBar: document.getElementById('btnShowBar'),
@@ -1021,8 +1041,15 @@
           const title = String(item.title || '').trim();
           if (!title) return;
 
+          const rawId = typeof item.id === 'string' || typeof item.id === 'number'
+            ? String(item.id).trim()
+            : '';
+          const safeId = /^[a-zA-Z0-9_-]{1,64}$/.test(rawId)
+            ? rawId
+            : (fileId || String(idx + 1));
+
           result.push({
-            id: fileId || String(idx + 1),
+            id: safeId,
             title,
             category: String(item.category || '').trim() || 'Tài liệu chung',
             embedUrl,
@@ -1506,10 +1533,6 @@
       }
 
       /* ================= LIVE SYNC DATA LOADING ================= */
-      function isScannerConfigured() {
-        return /^https:\/\/script\.google\.com\//i.test(DRIVE_SCANNER_URL);
-      }
-
       function handleDeepLink() {
         const params = new URLSearchParams(window.location.search);
         const targetId = params.get('book');
@@ -1519,19 +1542,36 @@
       }
 
       async function fetchCatalogFromSource() {
-        const useScanner = isScannerConfigured();
-        const url = useScanner
-          ? DRIVE_SCANNER_URL + (DRIVE_SCANNER_URL.includes('?') ? '&' : '?') + 't=' + Date.now()
-          : 'books.json?t=' + Date.now();
-
+        const url = `${CATALOG_ENDPOINT}?t=${Date.now()}`;
         const res = await fetch(url, { cache: 'no-store', redirect: 'follow' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
 
         if (Array.isArray(data)) return normalizeBookList(data);
-        if (data && data.ok === false) throw new Error(data.error || 'Lỗi từ Google Apps Script');
+        if (data && data.ok === false) throw new Error(data.error || 'Không thể tải mục lục');
         if (data && Array.isArray(data.files)) return normalizeBookList(data.files);
         throw new Error('Định dạng dữ liệu mục lục không hợp lệ.');
+      }
+
+      function clearLocalUserData() {
+        const confirmed = window.confirm(
+          'Xóa toàn bộ lịch sử đã đọc, danh sách đọc tiếp, sách đã lưu và ghi chú cá nhân trên trình duyệt này?'
+        );
+        if (!confirmed) return;
+
+        try {
+          localStorage.removeItem(STORAGE_RECENT);
+          localStorage.removeItem(STORAGE_NOTES);
+          localStorage.removeItem(STORAGE_FAVORITES);
+          localStorage.removeItem(STORAGE_READ);
+          sessionStorage.removeItem(SESSION_CATALOG);
+        } catch (e) {}
+
+        selectedCategory = CATEGORY_ALL;
+        renderRecentBooks();
+        renderCategories();
+        renderBooks();
+        showToast('Đã xóa sạch dữ liệu đọc và ghi chú trên trình duyệt này.');
       }
 
       async function loadCatalog() {
@@ -1612,6 +1652,7 @@
       });
 
       els.btnBackToList.addEventListener('click', closeReader);
+      els.btnClearLocalData.addEventListener('click', clearLocalUserData);
       els.btnCollapseBar.addEventListener('click', () => els.readerView.classList.add('zen-mode'));
       els.btnShowBar.addEventListener('click', () => els.readerView.classList.remove('zen-mode'));
       els.btnCycleTint.addEventListener('click', cycleReaderTint);
