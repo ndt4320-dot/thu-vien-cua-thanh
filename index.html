@@ -285,35 +285,47 @@
       padding: 16px;
     }
 
+    .modal-backdrop.reader-backdrop {
+      padding: 0;
+      background: var(--bg);
+    }
+
     .modal-backdrop.open {
       display: flex;
     }
 
     .reader-modal {
       width: 100%;
-      height: 100%;
+      height: 100vh;
+      height: 100dvh;
       background: var(--bg);
       display: flex;
       flex-direction: column;
-      border: 1px solid var(--border);
+      border: none;
     }
 
     .reader-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 12px 16px;
+      gap: 10px;
+      padding: 6px 12px;
+      min-height: 40px;
       border-bottom: 1px solid var(--border);
       background: var(--bg);
+      flex-shrink: 0;
     }
 
     .reader-info {
       min-width: 0;
+      flex: 1;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
     }
 
     .reader-title {
-      font-size: 1rem;
+      font-size: 0.9rem;
       font-weight: 600;
       white-space: nowrap;
       overflow: hidden;
@@ -321,22 +333,59 @@
     }
 
     .reader-author {
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .reader-controls {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 12px;
       flex-shrink: 0;
+    }
+
+    .reader-link {
+      font-size: 0.84rem;
+      color: var(--ink);
+      text-decoration: underline;
+      white-space: nowrap;
     }
 
     .reader-frame {
       flex: 1;
       width: 100%;
+      height: 100%;
+      min-height: 0;
       border: none;
       background: var(--surface);
+      display: block;
+    }
+
+    .status-line {
+      display: none;
+      margin-bottom: 20px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.9rem;
+      color: var(--ink);
+    }
+
+    .status-line.visible {
+      display: block;
+    }
+
+    .status-line.success {
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .status-line.error {
+      border-color: var(--danger);
+      color: var(--danger);
     }
 
     .dialog-modal {
@@ -472,6 +521,12 @@
       .modal-backdrop {
         padding: 8px;
       }
+      .modal-backdrop.reader-backdrop {
+        padding: 0;
+      }
+      .reader-author {
+        display: none;
+      }
     }
   </style>
 </head>
@@ -495,6 +550,8 @@
       <button type="button" class="btn btn-primary btn-sm" id="btnBannerSync">Đồng bộ ngay</button>
     </div>
 
+    <div class="status-line" id="statusLine" role="status" aria-live="polite"></div>
+
     <section class="controls" aria-label="Tìm kiếm và phân loại">
       <div class="search-row">
         <input
@@ -513,7 +570,7 @@
   </div>
 
   <!-- Fullscreen Reader Modal -->
-  <div class="modal-backdrop" id="readerBackdrop" role="dialog" aria-modal="true" aria-labelledby="readerTitle">
+  <div class="modal-backdrop reader-backdrop" id="readerBackdrop" role="dialog" aria-modal="true" aria-labelledby="readerTitle">
     <div class="reader-modal">
       <div class="reader-header">
         <div class="reader-info">
@@ -521,7 +578,7 @@
           <div class="reader-author" id="readerAuthor"></div>
         </div>
         <div class="reader-controls">
-          <a id="readerOpenTab" class="btn btn-sm" href="#" target="_blank" rel="noopener noreferrer">Mở tab mới</a>
+          <a id="readerOpenTab" class="reader-link" href="#" target="_blank" rel="noopener noreferrer">Mở tab mới</a>
           <button type="button" class="btn btn-primary btn-sm" id="btnCloseReader">Đóng</button>
         </div>
       </div>
@@ -635,6 +692,7 @@
         categorySuggestions: document.getElementById('categorySuggestions'),
         searchInput: document.getElementById('searchInput'),
         syncBanner: document.getElementById('syncBanner'),
+        statusLine: document.getElementById('statusLine'),
         btnAddBook: document.getElementById('btnAddBook'),
         btnSyncGithub: document.getElementById('btnSyncGithub'),
         btnBannerSync: document.getElementById('btnBannerSync'),
@@ -729,12 +787,22 @@
         els.syncBanner.classList.toggle('visible', flag);
       }
 
+      function setStatus(message, type) {
+        if (!message) {
+          els.statusLine.className = 'status-line';
+          els.statusLine.textContent = '';
+          return;
+        }
+        els.statusLine.className = 'status-line visible' + (type ? ' ' + type : '');
+        els.statusLine.textContent = message;
+      }
+
       function showToast(message, type) {
         const toast = document.createElement('div');
         toast.className = 'toast' + (type ? ' ' + type : '');
         toast.textContent = message;
         els.toastContainer.appendChild(toast);
-        setTimeout(() => toast.remove(), 3800);
+        setTimeout(() => toast.remove(), 4500);
       }
 
       function getCategories() {
@@ -945,7 +1013,9 @@
         setUnsavedChanges(true);
         renderCategories();
         renderBooks();
-        showToast('Đã xóa sách cục bộ. Bấm "Lưu thay đổi" để đồng bộ lên GitHub.');
+        const msg = 'Đã xóa sách khỏi danh sách cục bộ. Bấm "Lưu thay đổi" để đồng bộ lên GitHub.';
+        setStatus(msg);
+        showToast(msg);
       }
 
       function openSyncModal() {
@@ -1030,10 +1100,14 @@
 
         if (editIndex >= 0 && editIndex < books.length) {
           books[editIndex] = record;
-          showToast('Đã cập nhật sách. Bấm "Lưu thay đổi" để đồng bộ lên GitHub.');
+          const msg = 'Đã cập nhật sách cục bộ. Bấm "Lưu thay đổi" để đồng bộ lên GitHub.';
+          setStatus(msg);
+          showToast(msg);
         } else {
           books.push(record);
-          showToast('Đã thêm sách mới. Bấm "Lưu thay đổi" để đồng bộ lên GitHub.');
+          const msg = 'Đã thêm sách mới cục bộ. Bấm "Lưu thay đổi" để đồng bộ lên GitHub.';
+          setStatus(msg);
+          showToast(msg);
         }
 
         reindexBooks();
@@ -1055,7 +1129,8 @@
         if (!password) return;
 
         els.btnConfirmSync.disabled = true;
-        els.btnConfirmSync.textContent = 'Đang đồng bộ...';
+        els.btnConfirmSync.textContent = 'Đang đồng bộ lên GitHub...';
+        setStatus('Đang đồng bộ lên GitHub...');
 
         try {
           const res = await fetch('/api/sync-books', {
@@ -1078,9 +1153,13 @@
 
           setUnsavedChanges(false);
           closeSyncModal();
-          showToast(`Đồng bộ thành công ${books.length} cuốn sách lên GitHub.`, 'success');
+          const doneMsg = 'Đã lưu! Vui lòng đợi khoảng 20 giây để hệ thống cập nhật cho mọi thiết bị.';
+          setStatus(doneMsg, 'success');
+          showToast(doneMsg, 'success');
         } catch (err) {
-          showToast(err.message || 'Đồng bộ thất bại.', 'error');
+          const errMsg = err.message || 'Đồng bộ thất bại.';
+          setStatus(errMsg, 'error');
+          showToast(errMsg, 'error');
         } finally {
           els.btnConfirmSync.disabled = false;
           els.btnConfirmSync.textContent = 'Xác nhận đồng bộ';
