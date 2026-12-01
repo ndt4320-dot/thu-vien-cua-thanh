@@ -14,6 +14,7 @@
       } catch (e) {}
     })();
   </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
   <style>
     :root {
       --bg: #ffffff;
@@ -59,9 +60,9 @@
       overflow: hidden;
     }
 
-    /* ================= HOME VIEW (BLOG COLUMN) ================= */
+    /* ================= HOME VIEW (MINIMALIST BLOG 720PX) ================= */
     .page {
-      max-width: 740px;
+      max-width: 720px;
       margin: 0 auto;
       padding: 36px 20px 80px;
     }
@@ -200,17 +201,17 @@
       color: var(--muted);
     }
 
-    /* Search, Filter & Sort */
+    /* Underlined Search, Horizontal Filters & Sort */
     .controls {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
       margin-bottom: 22px;
     }
 
     .search-row {
       display: flex;
-      align-items: center;
+      align-items: baseline;
       gap: 12px;
       flex-wrap: wrap;
     }
@@ -218,17 +219,19 @@
     .search-input {
       flex: 1;
       min-width: 220px;
-      padding: 9px 12px;
-      border: 1px solid var(--border);
-      background: var(--bg);
+      padding: 8px 2px;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      background: transparent;
       color: var(--ink);
-      font-size: 0.94rem;
+      font-size: 0.95rem;
       font-family: inherit;
       outline: none;
+      transition: border-color 0.15s ease;
     }
 
     .search-input:focus {
-      border-color: var(--border-strong);
+      border-bottom-color: var(--border-strong);
     }
 
     .count-label {
@@ -248,7 +251,7 @@
     .category-bar {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 12px;
       flex-wrap: wrap;
       flex: 1;
     }
@@ -256,22 +259,22 @@
     .cat-btn {
       background: transparent;
       color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 4px 10px;
-      font-size: 0.82rem;
+      border: none;
+      border-bottom: 1px solid transparent;
+      padding: 3px 0;
+      font-size: 0.84rem;
       font-family: inherit;
       cursor: pointer;
     }
 
     .cat-btn:hover {
       color: var(--ink);
-      border-color: var(--border-strong);
     }
 
     .cat-btn.active {
-      background: var(--btn-primary-bg);
-      color: var(--btn-primary-ink);
-      border-color: var(--btn-primary-bg);
+      color: var(--ink);
+      font-weight: 700;
+      border-bottom-color: var(--border-strong);
     }
 
     .sort-bar {
@@ -312,10 +315,10 @@
 
     .book-item {
       border-bottom: 1px solid var(--border);
-      padding: 16px 0;
+      padding: 15px 0;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
 
     .book-meta {
@@ -331,7 +334,7 @@
     }
 
     .book-title {
-      font-size: 1.08rem;
+      font-size: 1.06rem;
       font-weight: 600;
       color: var(--ink);
       text-decoration: none;
@@ -352,7 +355,7 @@
     .book-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       margin-top: 2px;
       flex-wrap: wrap;
     }
@@ -407,10 +410,10 @@
       color: var(--muted);
     }
 
-    /* ================= FULLSCREEN CUSTOM READER (#reader-view) ================= */
+    /* ================= FULLSCREEN PDF.JS STREAMING READER ================= */
     #reader-view {
       --r-bg: #ffffff;
-      --r-bar-bg: rgba(255, 255, 255, 0.88);
+      --r-bar-bg: rgba(255, 255, 255, 0.9);
       --r-surface: #fafafa;
       --r-ink: #1a1a1a;
       --r-muted: #6e6e6e;
@@ -418,8 +421,7 @@
       --r-border-strong: #1a1a1a;
 
       position: fixed;
-      top: 0;
-      left: 0;
+      inset: 0;
       width: 100vw;
       height: 100vh;
       height: 100dvh;
@@ -433,7 +435,7 @@
 
     #reader-view[data-tint="warm"] {
       --r-bg: #f6f1e7;
-      --r-bar-bg: rgba(246, 241, 231, 0.9);
+      --r-bar-bg: rgba(246, 241, 231, 0.92);
       --r-surface: #efe8da;
       --r-ink: #241f1a;
       --r-muted: #6b6155;
@@ -443,7 +445,7 @@
 
     #reader-view[data-tint="dark"] {
       --r-bg: #121212;
-      --r-bar-bg: rgba(18, 18, 18, 0.88);
+      --r-bar-bg: rgba(18, 18, 18, 0.9);
       --r-surface: #1b1b1b;
       --r-ink: #e4e4e4;
       --r-muted: #9a9a9a;
@@ -461,17 +463,16 @@
       min-height: 42px;
       width: 100%;
       padding: 0 14px;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 12px;
       background: var(--r-bar-bg);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--r-border);
       flex: 0 0 42px;
-      z-index: 10;
-      transition: background-color 0.2s ease, border-color 0.2s ease;
+      z-index: 20;
     }
 
     #reader-view.zen-mode .reader-bar {
@@ -480,6 +481,7 @@
 
     .reader-bar-left {
       min-width: 0;
+      flex: 0 1 32%;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -493,16 +495,18 @@
       font-size: 0.8rem;
       color: var(--r-muted);
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .reader-bar-right {
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      gap: 10px;
+      gap: 8px;
       white-space: nowrap;
       overflow-x: auto;
       scrollbar-width: none;
+      flex: 1 1 auto;
     }
 
     .reader-bar-right::-webkit-scrollbar {
@@ -516,7 +520,7 @@
     }
 
     .reader-title {
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 600;
       color: var(--r-ink);
       white-space: nowrap;
@@ -531,14 +535,13 @@
       border: none;
       padding: 4px 2px;
       font-family: inherit;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 500;
       color: var(--r-ink);
       cursor: pointer;
       text-decoration: none;
       white-space: nowrap;
       flex-shrink: 0;
-      transition: opacity 0.15s ease;
     }
 
     .r-btn:hover {
@@ -560,7 +563,7 @@
       color: var(--r-ink);
     }
 
-    /* Zen Mode floating restore label */
+    /* Zen Mode restore button */
     .zen-restore-btn {
       display: none;
       position: fixed;
@@ -593,72 +596,171 @@
       display: inline-block;
     }
 
-    /* Reader Body (Guaranteed 100% remaining viewport height) */
+    /* Reader Body */
     #reader-body {
       flex: 1 1 auto;
       width: 100%;
       height: 100%;
       min-height: 0;
       position: relative;
-      display: flex;
-      justify-content: center;
+      overflow-y: auto;
+      overflow-x: hidden;
       background: var(--r-bg);
-      overflow: hidden;
-      transition: background-color 0.2s ease;
-    }
-
-    .reader-frame-wrap {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      min-height: 0;
       display: flex;
       flex-direction: column;
-      background: var(--r-bg);
-      transition: max-width 0.2s ease;
+      align-items: center;
+      -webkit-overflow-scrolling: touch;
     }
 
-    .reader-frame-wrap[data-width="full"] {
+    .reader-status-overlay {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--r-muted);
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .reader-status-overlay.visible {
+      display: block;
+    }
+
+    .reader-status-overlay.error {
+      color: var(--danger);
+    }
+
+    /* Container controlled by width mode (full / wide 1080px / blog 740px) */
+    .pdf-container {
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: var(--r-bg);
+    }
+
+    .pdf-container[data-width="full"] {
       max-width: 100%;
     }
 
-    .reader-frame-wrap[data-width="wide"] {
+    .pdf-container[data-width="wide"] {
       max-width: 1080px;
     }
 
-    .reader-frame-wrap[data-width="blog"] {
+    .pdf-container[data-width="blog"] {
       max-width: 740px;
     }
 
-    .reader-loading {
+    /* Vertical Comic/Webtoon Stack (0px gap) */
+    .pdf-stack {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      margin: 0;
+      padding: 0;
+    }
+
+    .pdf-page-slot {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--r-bg);
+      overflow: hidden;
+    }
+
+    .pdf-page-slot canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      margin: 0;
+      padding: 0;
+    }
+
+    .pdf-page-placeholder {
       position: absolute;
       inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: var(--r-bg);
+      font-size: 0.8rem;
       color: var(--r-muted);
-      font-size: 0.9rem;
-      letter-spacing: 0.01em;
+      border-bottom: 1px solid var(--r-border);
       pointer-events: none;
-      z-index: 2;
     }
 
-    .reader-loading.hidden {
+    .pdf-page-slot.rendered .pdf-page-placeholder {
       display: none;
     }
 
-    #readerFrame {
-      flex: 1 1 auto;
+    /* Single-Page Book Mode */
+    .single-stage {
       width: 100%;
-      height: 100%;
-      min-height: 0;
-      border: none;
-      display: block;
-      background: var(--r-bg);
+      min-height: 100%;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      padding: 12px 0 20px;
     }
 
-    /* Floating Note Drawer (Does not shrink PDF area) */
+    .single-stage.active {
+      display: flex;
+    }
+
+    .single-canvas-wrap {
+      position: relative;
+      width: 100%;
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .single-canvas-wrap canvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+
+    .tap-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 22%;
+      z-index: 5;
+      cursor: pointer;
+    }
+
+    .tap-zone-left {
+      left: 0;
+    }
+
+    .tap-zone-right {
+      right: 0;
+    }
+
+    .single-pager {
+      width: 100%;
+      padding: 12px 16px 4px;
+      border-top: 1px solid var(--r-border);
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      font-size: 0.84rem;
+      color: var(--r-muted);
+    }
+
+    /* Floating Note Drawer (never shrinks reader) */
     #floating-notes {
       position: fixed;
       right: 18px;
@@ -733,40 +835,22 @@
       border: 1px solid var(--border-strong);
     }
 
-    /* ================= RESPONSIVE ================= */
-    @media (max-width: 860px) {
+    @media (max-width: 700px) {
+      .page {
+        padding: 24px 16px 60px;
+      }
       .reader-bar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
         padding: 0 10px;
         gap: 8px;
       }
       .reader-bar-left {
-        flex: 0 1 36%;
-      }
-      .reader-bar-center {
-        flex: 0 0 auto;
-        gap: 6px;
-      }
-      .reader-bar-right {
-        flex: 1 1 auto;
-        gap: 8px;
+        max-width: 36%;
       }
       .r-btn {
-        font-size: 0.78rem;
+        font-size: 0.76rem;
       }
       .reader-title {
-        font-size: 0.82rem;
-      }
-    }
-
-    @media (max-width: 640px) {
-      .page {
-        padding: 24px 16px 60px;
-      }
-      .reader-bar-left {
-        max-width: 40%;
+        font-size: 0.8rem;
       }
       #floating-notes {
         left: 0;
@@ -795,7 +879,7 @@
     <header class="site-header">
       <div>
         <h1 class="site-title">Thư viện của Thành</h1>
-        <p class="site-subtitle">Đọc sách và truyện tranh trực tiếp từ Google Drive, đồng bộ tự động trên mọi thiết bị.</p>
+        <p class="site-subtitle">Đọc truyện tranh và sách chữ PDF trực tuyến, phát trực tiếp từ Google Cloud Storage.</p>
       </div>
       <button type="button" class="btn btn-sm" id="btnToggleTheme">Giao diện: Sáng</button>
     </header>
@@ -822,9 +906,9 @@
         <div class="category-bar" id="categoryBar" role="tablist" aria-label="Lọc theo thể loại"></div>
         <div class="sort-bar" id="sortBar" role="group" aria-label="Sắp xếp">
           <span>Sắp xếp:</span>
-          <button type="button" class="sort-btn active" data-sort="natural">Theo tập (Tự nhiên)</button>
+          <button type="button" class="sort-btn active" data-sort="az">A - Z</button>
           <span>/</span>
-          <button type="button" class="sort-btn" data-sort="newest">Mới cập nhật</button>
+          <button type="button" class="sort-btn" data-sort="newest">Mới nhất</button>
           <span>/</span>
           <button type="button" class="sort-btn" data-sort="za">Z - A</button>
         </div>
@@ -834,13 +918,13 @@
     <main id="librarySection" aria-live="polite"></main>
 
     <footer class="site-footer">
-      <span>Thư viện cá nhân — Lịch sử đọc và ghi chú chỉ lưu trên trình duyệt này.</span>
+      <span>Thư viện cá nhân — Tiến độ đọc và ghi chú chỉ lưu trên trình duyệt này.</span>
       <button type="button" class="text-action" id="btnClearLocalData">Xóa dữ liệu cục bộ</button>
     </footer>
   </div>
 
-  <!-- FULLSCREEN CUSTOM READER VIEW -->
-  <section id="reader-view" data-tint="light" aria-label="Trình đọc toàn màn hình">
+  <!-- FULLSCREEN PDF.JS STREAMING READER -->
+  <section id="reader-view" data-tint="light" aria-label="Trình đọc PDF toàn màn hình">
     <button type="button" class="zen-restore-btn" id="btnShowBar">Hiện thanh</button>
 
     <header class="reader-bar" id="reader-bar">
@@ -850,36 +934,51 @@
         <span class="reader-title" id="readerTitle">Đang tải...</span>
       </div>
 
-      <div class="reader-bar-center" id="chapterNavGroup" style="display: none;">
-        <button type="button" class="r-btn" id="btnPrevChapter">Tập trước</button>
-        <span id="chapterPositionText"></span>
-        <button type="button" class="r-btn" id="btnNextChapter">Tập sau</button>
+      <div class="reader-bar-center">
+        <span id="chapterNavGroup" style="display: none; align-items: center; gap: 6px;">
+          <button type="button" class="r-btn" id="btnPrevChapter">Tập trước</button>
+          <span id="chapterPositionText"></span>
+          <button type="button" class="r-btn" id="btnNextChapter">Tập sau</button>
+          <span class="bar-sep" aria-hidden="true">|</span>
+        </span>
+        <span id="pageIndicatorText">Trang 0 / 0</span>
       </div>
 
       <div class="reader-bar-right">
-        <button type="button" class="r-btn r-btn-muted" id="btnCycleTint" title="Đổi ánh sáng giấy đọc">Nền: Trắng</button>
+        <button type="button" class="r-btn" id="btnToggleReadMode">Cuộn dọc (Truyện tranh)</button>
         <span class="bar-sep" aria-hidden="true">/</span>
-        <button type="button" class="r-btn r-btn-muted" id="btnCycleWidth" title="Đổi khổ trang đọc">Tràn viền</button>
+        <button type="button" class="r-btn r-btn-muted" id="btnCycleTint">Nền: Trắng</button>
+        <span class="bar-sep" aria-hidden="true">/</span>
+        <button type="button" class="r-btn r-btn-muted" id="btnCycleWidth">Tràn viền</button>
         <span class="bar-sep" aria-hidden="true">/</span>
         <button type="button" class="r-btn" id="btnToggleNotes">Ghi chú</button>
         <span class="bar-sep" aria-hidden="true">/</span>
         <button type="button" class="r-btn" id="btnShareBook">Sao chép link</button>
-        <span class="bar-sep" aria-hidden="true">/</span>
-        <a id="readerOpenTab" class="r-btn r-btn-muted" href="#" target="_blank" rel="noopener noreferrer">Mở tab mới</a>
         <span class="bar-sep" aria-hidden="true">/</span>
         <button type="button" class="r-btn" id="btnCollapseBar">Ẩn thanh</button>
       </div>
     </header>
 
     <div id="reader-body">
-      <div class="reader-frame-wrap" id="readerFrameWrap" data-width="full">
-        <div class="reader-loading" id="readerLoading">Đang tải nội dung...</div>
-        <iframe
-          id="readerFrame"
-          src="about:blank"
-          allow="autoplay"
-          title="Trình đọc sách Google Drive"
-        ></iframe>
+      <div class="reader-status-overlay" id="readerStatusOverlay">Đang tải dữ liệu PDF...</div>
+
+      <div class="pdf-container" id="pdfContainer" data-width="full">
+        <!-- Vertical Comic/Manga Mode -->
+        <div class="pdf-stack" id="pdfStack"></div>
+
+        <!-- Single-Page Book Mode -->
+        <div class="single-stage" id="singleStage">
+          <div class="single-canvas-wrap" id="singleCanvasWrap">
+            <div class="tap-zone tap-zone-left" id="tapPrevPage" title="Trang trước"></div>
+            <canvas id="singleCanvas"></canvas>
+            <div class="tap-zone tap-zone-right" id="tapNextPage" title="Trang sau"></div>
+          </div>
+          <div class="single-pager">
+            <button type="button" class="r-btn" id="btnPrevPage">Trang trước</button>
+            <span id="singlePageText">Trang 1 / 1</span>
+            <button type="button" class="r-btn" id="btnNextPage">Trang sau</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -906,16 +1005,20 @@
     (function () {
       'use strict';
 
-      const CATALOG_ENDPOINT = '/api/catalog';
+      // Thay [TEN_BUCKET_CUA_BAN] bang ten Google Cloud Storage Bucket cua ban:
+      const GCS_BUCKET_NAME = '[TEN_BUCKET_CUA_BAN]';
+      const PDFJS_CDN_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174';
 
       const STORAGE_THEME = 'tvct_theme';
       const STORAGE_RECENT = 'tvct_recent_books';
       const STORAGE_NOTES = 'tvct_notes_v1';
       const STORAGE_FAVORITES = 'tvct_favorites_v1';
       const STORAGE_READ = 'tvct_read_v1';
+      const STORAGE_PAGES = 'tvct_page_progress_v1';
+      const STORAGE_READ_MODE = 'tvct_read_mode_v1';
       const STORAGE_READER_TINT = 'tvct_reader_tint_v1';
       const STORAGE_READER_WIDTH = 'tvct_reader_width_v2';
-      const SESSION_CATALOG = 'tvct_catalog_session_v1';
+      const SESSION_CATALOG = 'tvct_gcs_catalog_v1';
 
       const CATEGORY_ALL = 'Tất cả';
       const CATEGORY_UNREAD = 'Chưa đọc';
@@ -935,19 +1038,37 @@
         blog: 'Khổ blog',
       };
 
-      const DRIVE_ID_REGEX = /^[a-zA-Z0-9_-]{20,}$/;
-      const ALLOWED_DRIVE_HOSTS = new Set(['drive.google.com', 'docs.google.com']);
+      const MODE_LABELS = {
+        vertical: 'Cuộn dọc (Truyện tranh)',
+        single: 'Từng trang (Sách chữ)',
+      };
 
       let books = [];
       let selectedCategory = CATEGORY_ALL;
-      let sortMode = 'natural';
+      let sortMode = 'az';
       let searchQuery = '';
+
       let currentBook = null;
       let currentSeries = [];
       let currentSeriesIndex = -1;
       let currentTint = 'light';
       let currentWidth = 'full';
+      let currentReadMode = 'vertical';
+
+      let pdfDoc = null;
+      let pdfLoadingTask = null;
+      let totalPages = 0;
+      let currentPage = 1;
+      let loadSequence = 0;
+
+      let verticalObserver = null;
+      let activeRenderTasks = new Map();
+      let renderedPages = new Set();
+      let singleRenderTask = null;
+      let scrollSaveTimer = null;
+      let resizeTimer = null;
       let notesSaveTimer = null;
+      let workerInitialized = false;
 
       const els = {
         btnToggleTheme: document.getElementById('btnToggleTheme'),
@@ -969,16 +1090,26 @@
         btnPrevChapter: document.getElementById('btnPrevChapter'),
         chapterPositionText: document.getElementById('chapterPositionText'),
         btnNextChapter: document.getElementById('btnNextChapter'),
+        pageIndicatorText: document.getElementById('pageIndicatorText'),
+        btnToggleReadMode: document.getElementById('btnToggleReadMode'),
         btnCycleTint: document.getElementById('btnCycleTint'),
         btnCycleWidth: document.getElementById('btnCycleWidth'),
         btnToggleNotes: document.getElementById('btnToggleNotes'),
         btnShareBook: document.getElementById('btnShareBook'),
-        readerOpenTab: document.getElementById('readerOpenTab'),
         btnCollapseBar: document.getElementById('btnCollapseBar'),
 
-        readerFrameWrap: document.getElementById('readerFrameWrap'),
-        readerLoading: document.getElementById('readerLoading'),
-        readerFrame: document.getElementById('readerFrame'),
+        readerBody: document.getElementById('reader-body'),
+        readerStatusOverlay: document.getElementById('readerStatusOverlay'),
+        pdfContainer: document.getElementById('pdfContainer'),
+        pdfStack: document.getElementById('pdfStack'),
+        singleStage: document.getElementById('singleStage'),
+        singleCanvasWrap: document.getElementById('singleCanvasWrap'),
+        singleCanvas: document.getElementById('singleCanvas'),
+        tapPrevPage: document.getElementById('tapPrevPage'),
+        tapNextPage: document.getElementById('tapNextPage'),
+        btnPrevPage: document.getElementById('btnPrevPage'),
+        singlePageText: document.getElementById('singlePageText'),
+        btnNextPage: document.getElementById('btnNextPage'),
 
         floatingNotes: document.getElementById('floating-notes'),
         btnCloseNotes: document.getElementById('btnCloseNotes'),
@@ -996,65 +1127,48 @@
         });
       }
 
-      function extractDriveFileId(input) {
-        if (typeof input !== 'string') return null;
-        const trimmed = input.trim();
-        if (!trimmed) return null;
-        if (DRIVE_ID_REGEX.test(trimmed)) return trimmed;
-
-        let parsedUrl;
-        try {
-          parsedUrl = new URL(trimmed);
-        } catch {
-          return null;
-        }
-        if (!ALLOWED_DRIVE_HOSTS.has(parsedUrl.hostname.toLowerCase())) return null;
-
-        const idParam = parsedUrl.searchParams.get('id');
-        if (idParam && /^[a-zA-Z0-9_-]{10,}$/.test(idParam)) return idParam;
-
-        const patterns = [
-          /\/file\/d\/([a-zA-Z0-9_-]{10,})/i,
-          /\/d\/([a-zA-Z0-9_-]{10,})/i,
-        ];
-        for (const p of patterns) {
-          const m = parsedUrl.pathname.match(p);
-          if (m && m[1]) return m[1];
-        }
-        return null;
+      function isBucketConfigured() {
+        const name = String(GCS_BUCKET_NAME || '').trim();
+        return Boolean(name) && name !== '[TEN_BUCKET_CUA_BAN]' && /^[a-z0-9._-]+$/i.test(name);
       }
 
-      function normalizeBookList(rawList) {
-        if (!Array.isArray(rawList)) return [];
-        const seen = new Set();
+      function buildGcsStreamUrl(bucketName, objectName) {
+        const encodedPath = String(objectName)
+          .split('/')
+          .map(encodeURIComponent)
+          .join('/');
+        return `https://storage.googleapis.com/${encodeURIComponent(bucketName)}/${encodedPath}`;
+      }
+
+      function parseGcsItems(items, bucketName) {
+        if (!Array.isArray(items)) return [];
         const result = [];
+        const seen = new Set();
 
-        rawList.forEach((item, idx) => {
-          if (!item || typeof item !== 'object') return;
-          const fileId = extractDriveFileId(item.fileId || item.id || item.embedUrl || '');
-          const embedUrl = fileId
-            ? `https://drive.google.com/file/d/${fileId}/preview`
-            : null;
-          if (!embedUrl || seen.has(embedUrl)) return;
-          seen.add(embedUrl);
+        for (const obj of items) {
+          if (!obj || typeof obj.name !== 'string') continue;
+          const rawName = obj.name.trim();
+          if (!rawName || rawName.endsWith('/')) continue;
+          if (!/\.pdf$/i.test(rawName)) continue;
+          if (seen.has(rawName)) continue;
+          seen.add(rawName);
 
-          const title = String(item.title || '').trim();
-          if (!title) return;
+          const segments = rawName.split('/').filter(Boolean);
+          if (segments.length === 0) continue;
 
-          const rawId = typeof item.id === 'string' || typeof item.id === 'number'
-            ? String(item.id).trim()
-            : '';
-          const safeId = /^[a-zA-Z0-9_-]{1,64}$/.test(rawId)
-            ? rawId
-            : (fileId || String(idx + 1));
+          const category = segments.length >= 2 ? segments[0].trim() : 'Tài liệu chung';
+          const fileName = segments[segments.length - 1];
+          const title = fileName.replace(/\.pdf$/i, '').trim() || fileName;
+          const updatedMs = Date.parse(obj.updated || obj.timeCreated || '') || 0;
 
           result.push({
-            id: safeId,
+            id: rawName,
             title,
-            category: String(item.category || '').trim() || 'Tài liệu chung',
-            embedUrl,
+            category: category || 'Tài liệu chung',
+            streamUrl: buildGcsStreamUrl(bucketName, rawName),
+            updatedMs,
           });
-        });
+        }
 
         return result;
       }
@@ -1069,6 +1183,16 @@
         els.statusLine.textContent = message;
       }
 
+      function setReaderOverlay(message, isError) {
+        if (!message) {
+          els.readerStatusOverlay.className = 'reader-status-overlay';
+          els.readerStatusOverlay.textContent = '';
+          return;
+        }
+        els.readerStatusOverlay.className = 'reader-status-overlay visible' + (isError ? ' error' : '');
+        els.readerStatusOverlay.textContent = message;
+      }
+
       function showToast(message) {
         const toast = document.createElement('div');
         toast.className = 'toast';
@@ -1077,7 +1201,89 @@
         setTimeout(() => toast.remove(), 3000);
       }
 
-      /* ================= THEME, PAPER TINT & WIDTH ================= */
+      /* ================= LOCAL STORAGE STATE ================= */
+      function loadJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          return JSON.parse(raw);
+        } catch {
+          return fallback;
+        }
+      }
+
+      function saveJson(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {}
+      }
+
+      function loadIdSet(key) {
+        const arr = loadJson(key, []);
+        return new Set(Array.isArray(arr) ? arr : []);
+      }
+
+      function markBookRead(book) {
+        if (!book) return;
+        const set = loadIdSet(STORAGE_READ);
+        set.add(book.id);
+        saveJson(STORAGE_READ, Array.from(set));
+      }
+
+      function toggleFavorite(book) {
+        if (!book) return;
+        const set = loadIdSet(STORAGE_FAVORITES);
+        if (set.has(book.id)) {
+          set.delete(book.id);
+        } else {
+          set.add(book.id);
+        }
+        saveJson(STORAGE_FAVORITES, Array.from(set));
+        renderBooks();
+      }
+
+      function recordRecentBook(book) {
+        if (!book) return;
+        const current = loadJson(STORAGE_RECENT, []);
+        const list = (Array.isArray(current) ? current : []).filter((id) => id !== book.id);
+        list.unshift(book.id);
+        saveJson(STORAGE_RECENT, list.slice(0, 3));
+        renderRecentBooks();
+      }
+
+      function getSavedPage(bookId) {
+        const map = loadJson(STORAGE_PAGES, {});
+        const val = map && typeof map === 'object' ? parseInt(map[bookId], 10) : 1;
+        return Number.isFinite(val) && val >= 1 ? val : 1;
+      }
+
+      function savePageProgress(bookId, pageNum) {
+        if (!bookId || !Number.isFinite(pageNum) || pageNum < 1) return;
+        const map = loadJson(STORAGE_PAGES, {});
+        const safeMap = map && typeof map === 'object' ? map : {};
+        safeMap[bookId] = pageNum;
+        saveJson(STORAGE_PAGES, safeMap);
+      }
+
+      function getNoteForBook(book) {
+        if (!book) return '';
+        const map = loadJson(STORAGE_NOTES, {});
+        return map && typeof map[book.id] === 'string' ? map[book.id] : '';
+      }
+
+      function saveNoteForBook(book, text) {
+        if (!book) return;
+        const map = loadJson(STORAGE_NOTES, {});
+        const safeMap = map && typeof map === 'object' ? map : {};
+        if (text.trim()) {
+          safeMap[book.id] = text;
+        } else {
+          delete safeMap[book.id];
+        }
+        saveJson(STORAGE_NOTES, safeMap);
+      }
+
+      /* ================= THEME, TINT, WIDTH & MODE ================= */
       function applyTheme(theme) {
         const isDark = theme === 'dark';
         if (isDark) {
@@ -1101,13 +1307,13 @@
       }
 
       function applyReaderTint(tint, persist) {
-        const safeTint = TINT_ORDER.includes(tint) ? tint : 'light';
-        currentTint = safeTint;
-        els.readerView.setAttribute('data-tint', safeTint);
-        els.btnCycleTint.textContent = TINT_LABELS[safeTint];
+        const safe = TINT_ORDER.includes(tint) ? tint : 'light';
+        currentTint = safe;
+        els.readerView.setAttribute('data-tint', safe);
+        els.btnCycleTint.textContent = TINT_LABELS[safe];
         if (persist) {
           try {
-            localStorage.setItem(STORAGE_READER_TINT, safeTint);
+            localStorage.setItem(STORAGE_READER_TINT, safe);
           } catch (e) {}
         }
       }
@@ -1125,21 +1331,18 @@
         }
       }
 
-      function cycleReaderTint() {
-        const idx = TINT_ORDER.indexOf(currentTint);
-        const next = TINT_ORDER[(idx + 1) % TINT_ORDER.length];
-        applyReaderTint(next, true);
-      }
-
       function applyReaderWidth(width, persist) {
-        const safeWidth = WIDTH_ORDER.includes(width) ? width : 'full';
-        currentWidth = safeWidth;
-        els.readerFrameWrap.setAttribute('data-width', safeWidth);
-        els.btnCycleWidth.textContent = WIDTH_LABELS[safeWidth];
+        const safe = WIDTH_ORDER.includes(width) ? width : 'full';
+        currentWidth = safe;
+        els.pdfContainer.setAttribute('data-width', safe);
+        els.btnCycleWidth.textContent = WIDTH_LABELS[safe];
         if (persist) {
           try {
-            localStorage.setItem(STORAGE_READER_WIDTH, safeWidth);
+            localStorage.setItem(STORAGE_READER_WIDTH, safe);
           } catch (e) {}
+        }
+        if (pdfDoc && document.body.classList.contains('reading-active')) {
+          rerenderCurrentLayout();
         }
       }
 
@@ -1152,97 +1355,32 @@
         applyReaderWidth(saved, false);
       }
 
-      function cycleReaderWidth() {
-        const idx = WIDTH_ORDER.indexOf(currentWidth);
-        const next = WIDTH_ORDER[(idx + 1) % WIDTH_ORDER.length];
-        applyReaderWidth(next, true);
-      }
-
-      /* ================= LOCAL STORAGE STATE ================= */
-      function loadIdSet(key) {
-        try {
-          const parsed = JSON.parse(localStorage.getItem(key) || '[]');
-          return new Set(Array.isArray(parsed) ? parsed : []);
-        } catch {
-          return new Set();
+      function applyReadMode(mode, persist) {
+        const safe = mode === 'single' ? 'single' : 'vertical';
+        currentReadMode = safe;
+        els.btnToggleReadMode.textContent = MODE_LABELS[safe];
+        if (persist) {
+          try {
+            localStorage.setItem(STORAGE_READ_MODE, safe);
+          } catch (e) {}
+        }
+        if (pdfDoc && document.body.classList.contains('reading-active')) {
+          rerenderCurrentLayout();
         }
       }
 
-      function saveIdSet(key, set) {
+      function initReadMode() {
+        let saved = 'vertical';
         try {
-          localStorage.setItem(key, JSON.stringify(Array.from(set)));
+          if (localStorage.getItem(STORAGE_READ_MODE) === 'single') saved = 'single';
         } catch (e) {}
-      }
-
-      function markBookRead(book) {
-        if (!book) return;
-        const readSet = loadIdSet(STORAGE_READ);
-        readSet.add(book.id);
-        saveIdSet(STORAGE_READ, readSet);
-      }
-
-      function toggleFavorite(book) {
-        if (!book) return;
-        const favs = loadIdSet(STORAGE_FAVORITES);
-        if (favs.has(book.id)) {
-          favs.delete(book.id);
-        } else {
-          favs.add(book.id);
-        }
-        saveIdSet(STORAGE_FAVORITES, favs);
-        renderBooks();
-      }
-
-      function getRecentIds() {
-        try {
-          const parsed = JSON.parse(localStorage.getItem(STORAGE_RECENT) || '[]');
-          return Array.isArray(parsed) ? parsed : [];
-        } catch {
-          return [];
-        }
-      }
-
-      function recordRecentBook(book) {
-        if (!book) return;
-        const list = getRecentIds().filter((id) => id !== book.id);
-        list.unshift(book.id);
-        try {
-          localStorage.setItem(STORAGE_RECENT, JSON.stringify(list.slice(0, 3)));
-        } catch (e) {}
-        renderRecentBooks();
-      }
-
-      function loadNotesMap() {
-        try {
-          const parsed = JSON.parse(localStorage.getItem(STORAGE_NOTES) || '{}');
-          return parsed && typeof parsed === 'object' ? parsed : {};
-        } catch {
-          return {};
-        }
-      }
-
-      function getNoteForBook(book) {
-        if (!book) return '';
-        const map = loadNotesMap();
-        return typeof map[book.id] === 'string' ? map[book.id] : '';
-      }
-
-      function saveNoteForBook(book, text) {
-        if (!book) return;
-        const map = loadNotesMap();
-        if (text.trim()) {
-          map[book.id] = text;
-        } else {
-          delete map[book.id];
-        }
-        try {
-          localStorage.setItem(STORAGE_NOTES, JSON.stringify(map));
-        } catch (e) {}
+        applyReadMode(saved, false);
       }
 
       /* ================= HOME RENDERING ================= */
       function renderRecentBooks() {
-        const recentBooks = getRecentIds()
+        const recentIds = loadJson(STORAGE_RECENT, []);
+        const recentBooks = (Array.isArray(recentIds) ? recentIds : [])
           .map((id) => books.find((b) => b.id === id))
           .filter(Boolean)
           .slice(0, 3);
@@ -1266,9 +1404,12 @@
             openReader(book);
           });
 
+          const savedPage = getSavedPage(book.id);
           const meta = document.createElement('span');
           meta.className = 'recent-meta';
-          meta.textContent = book.category;
+          meta.textContent = savedPage > 1
+            ? `${book.category} — Trang ${savedPage}`
+            : book.category;
 
           li.appendChild(link);
           li.appendChild(meta);
@@ -1337,7 +1478,12 @@
           );
         });
 
-        if (sortMode === 'natural') {
+        if (sortMode === 'newest') {
+          list.sort((a, b) => (b.updatedMs - a.updatedMs) || naturalCompare(a.title, b.title));
+        } else if (sortMode === 'za') {
+          list.sort((a, b) => naturalCompare(b.title, a.title));
+        } else {
+          // 'az' — Natural Sort grouped nicely by category when viewing All/Unread/Saved
           list.sort((a, b) => {
             if (selectedCategory === CATEGORY_ALL || selectedCategory === CATEGORY_UNREAD || selectedCategory === CATEGORY_SAVED) {
               const catCmp = naturalCompare(a.category, b.category);
@@ -1345,8 +1491,6 @@
             }
             return naturalCompare(a.title, b.title);
           });
-        } else if (sortMode === 'za') {
-          list.sort((a, b) => naturalCompare(b.title, a.title));
         }
 
         return list;
@@ -1366,9 +1510,12 @@
           const h2 = document.createElement('h2');
           const p = document.createElement('p');
 
-          if (books.length === 0) {
-            h2.textContent = 'Thư viện hiện chưa có nội dung';
-            p.textContent = 'Hãy tải file PDF vào thư mục Google Drive của bạn rồi tải lại trang.';
+          if (!isBucketConfigured()) {
+            h2.textContent = 'Chưa cấu hình Google Cloud Storage Bucket';
+            p.textContent = 'Mở file index.html và thay [TEN_BUCKET_CUA_BAN] ở biến GCS_BUCKET_NAME bằng tên Bucket công khai của bạn.';
+          } else if (books.length === 0) {
+            h2.textContent = 'Thư viện hiện chưa có file PDF nào';
+            p.textContent = 'Hãy tải các tập PDF lên Google Cloud Storage Bucket rồi tải lại trang.';
           } else if (selectedCategory === CATEGORY_SAVED) {
             h2.textContent = 'Chưa có sách nào được lưu';
             p.textContent = 'Bấm "[Lưu]" bên cạnh cuốn sách để đánh dấu đọc lại sau.';
@@ -1411,9 +1558,10 @@
           titleRow.appendChild(titleEl);
 
           if (readSet.has(book.id)) {
+            const savedPage = getSavedPage(book.id);
             const readSpan = document.createElement('span');
             readSpan.className = 'read-tag';
-            readSpan.textContent = '(Đã đọc)';
+            readSpan.textContent = savedPage > 1 ? `(Đã đọc — Trang ${savedPage})` : '(Đã đọc)';
             titleRow.appendChild(readSpan);
           }
 
@@ -1445,7 +1593,281 @@
         els.librarySection.appendChild(ul);
       }
 
-      /* ================= FULLSCREEN READER & SERIES NAV ================= */
+      /* ================= PDF.JS ENGINE (STREAMING & MEMORY SAFE) ================= */
+      function ensurePdfWorker() {
+        if (workerInitialized || !window.pdfjsLib) return;
+        const workerUrl = `${PDFJS_CDN_BASE}/pdf.worker.min.js`;
+        try {
+          const blob = new Blob([`importScripts("${workerUrl}");`], { type: 'application/javascript' });
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(blob);
+        } catch {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
+        }
+        workerInitialized = true;
+      }
+
+      function cancelAllRenders() {
+        if (verticalObserver) {
+          verticalObserver.disconnect();
+          verticalObserver = null;
+        }
+        activeRenderTasks.forEach((task) => {
+          try { task.cancel(); } catch (e) {}
+        });
+        activeRenderTasks.clear();
+        renderedPages.clear();
+
+        if (singleRenderTask) {
+          try { singleRenderTask.cancel(); } catch (e) {}
+          singleRenderTask = null;
+        }
+      }
+
+      async function destroyCurrentPdf() {
+        cancelAllRenders();
+        els.pdfStack.replaceChildren();
+        els.singleStage.classList.remove('active');
+
+        const ctx = els.singleCanvas.getContext('2d');
+        if (ctx) {
+          els.singleCanvas.width = 0;
+          els.singleCanvas.height = 0;
+        }
+
+        if (pdfLoadingTask) {
+          try { await pdfLoadingTask.destroy(); } catch (e) {}
+          pdfLoadingTask = null;
+        }
+        if (pdfDoc) {
+          try { await pdfDoc.destroy(); } catch (e) {}
+          pdfDoc = null;
+        }
+        totalPages = 0;
+      }
+
+      function updatePageIndicators() {
+        const text = totalPages > 0 ? `Trang ${currentPage} / ${totalPages}` : 'Trang 0 / 0';
+        els.pageIndicatorText.textContent = text;
+        els.singlePageText.textContent = text;
+        els.btnPrevPage.disabled = currentPage <= 1;
+        els.btnNextPage.disabled = currentPage >= totalPages;
+      }
+
+      function setCurrentPage(pageNum) {
+        if (totalPages <= 0) return;
+        const clamped = Math.max(1, Math.min(totalPages, pageNum));
+        if (clamped !== currentPage || els.pageIndicatorText.textContent === 'Trang 0 / 0') {
+          currentPage = clamped;
+          updatePageIndicators();
+          if (currentBook) {
+            savePageProgress(currentBook.id, currentPage);
+          }
+        }
+      }
+
+      /* --- VERTICAL COMIC/MANGA MODE (0PX GAP + INTERSECTION OBSERVER + EVICTION) --- */
+      function evictDistantPages(centerPage) {
+        const KEEP_RADIUS = 5;
+        for (const p of Array.from(renderedPages)) {
+          if (Math.abs(p - centerPage) <= KEEP_RADIUS) continue;
+          const slot = els.pdfStack.querySelector(`.pdf-page-slot[data-page="${p}"]`);
+          if (slot) {
+            const canvas = slot.querySelector('canvas');
+            if (canvas) {
+              canvas.width = 0;
+              canvas.height = 0;
+              canvas.remove();
+            }
+            slot.classList.remove('rendered');
+          }
+          renderedPages.delete(p);
+        }
+      }
+
+      async function renderVerticalPage(pageNum, slot, seq) {
+        if (!pdfDoc || seq !== loadSequence) return;
+        if (renderedPages.has(pageNum) || activeRenderTasks.has(pageNum)) return;
+
+        try {
+          const page = await pdfDoc.getPage(pageNum);
+          if (seq !== loadSequence || !pdfDoc) return;
+
+          const containerWidth = Math.max(280, els.pdfContainer.clientWidth || window.innerWidth);
+          const unscaled = page.getViewport({ scale: 1 });
+          const cssScale = containerWidth / unscaled.width;
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const viewport = page.getViewport({ scale: cssScale * dpr });
+
+          const displayHeight = Math.round(unscaled.height * cssScale);
+          slot.style.height = `${displayHeight}px`;
+
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.floor(viewport.width);
+          canvas.height = Math.floor(viewport.height);
+          canvas.style.width = '100%';
+          canvas.style.height = `${displayHeight}px`;
+
+          const ctx = canvas.getContext('2d', { alpha: false });
+          const task = page.render({ canvasContext: ctx, viewport });
+          activeRenderTasks.set(pageNum, task);
+
+          await task.promise;
+          activeRenderTasks.delete(pageNum);
+
+          if (seq !== loadSequence || !slot.isConnected) {
+            canvas.width = 0;
+            canvas.height = 0;
+            return;
+          }
+
+          const oldCanvas = slot.querySelector('canvas');
+          if (oldCanvas) oldCanvas.remove();
+          slot.appendChild(canvas);
+          slot.classList.add('rendered');
+          renderedPages.add(pageNum);
+          evictDistantPages(currentPage);
+        } catch (err) {
+          activeRenderTasks.delete(pageNum);
+        }
+      }
+
+      async function mountVerticalMode(targetPage, seq) {
+        cancelAllRenders();
+        els.singleStage.classList.remove('active');
+        els.pdfStack.replaceChildren();
+        els.pdfStack.style.display = 'flex';
+
+        if (!pdfDoc || totalPages <= 0) return;
+
+        // Estimate aspect ratio from Page 1 for accurate initial scroll positioning
+        const firstPage = await pdfDoc.getPage(1);
+        if (seq !== loadSequence) return;
+        const vp1 = firstPage.getViewport({ scale: 1 });
+        const containerWidth = Math.max(280, els.pdfContainer.clientWidth || window.innerWidth);
+        const estHeight = Math.max(300, Math.round((vp1.height / vp1.width) * containerWidth));
+
+        const frag = document.createDocumentFragment();
+        for (let p = 1; p <= totalPages; p++) {
+          const slot = document.createElement('div');
+          slot.className = 'pdf-page-slot';
+          slot.setAttribute('data-page', String(p));
+          slot.style.height = `${estHeight}px`;
+
+          const ph = document.createElement('div');
+          ph.className = 'pdf-page-placeholder';
+          ph.textContent = `Đang tải trang ${p}...`;
+          slot.appendChild(ph);
+          frag.appendChild(slot);
+        }
+        els.pdfStack.appendChild(frag);
+
+        verticalObserver = new IntersectionObserver(
+          (entries) => {
+            if (seq !== loadSequence) return;
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                const p = parseInt(entry.target.getAttribute('data-page'), 10);
+                if (p) renderVerticalPage(p, entry.target, seq);
+              }
+            }
+          },
+          { root: els.readerBody, rootMargin: '900px 0px' }
+        );
+
+        const slots = els.pdfStack.querySelectorAll('.pdf-page-slot');
+        slots.forEach((s) => verticalObserver.observe(s));
+
+        const safeTarget = Math.max(1, Math.min(totalPages, targetPage));
+        setCurrentPage(safeTarget);
+
+        const targetSlot = els.pdfStack.querySelector(`.pdf-page-slot[data-page="${safeTarget}"]`);
+        if (targetSlot) {
+          els.readerBody.scrollTop = targetSlot.offsetTop;
+          renderVerticalPage(safeTarget, targetSlot, seq);
+        }
+      }
+
+      function detectVisibleVerticalPage() {
+        if (currentReadMode !== 'vertical' || !pdfDoc || totalPages <= 0) return;
+        const slots = els.pdfStack.children;
+        if (!slots.length) return;
+        const scrollMid = els.readerBody.scrollTop + els.readerBody.clientHeight * 0.35;
+
+        let foundPage = currentPage;
+        for (let i = 0; i < slots.length; i++) {
+          const el = slots[i];
+          if (el.offsetTop + el.offsetHeight >= scrollMid) {
+            foundPage = i + 1;
+            break;
+          }
+        }
+        if (foundPage !== currentPage) {
+          setCurrentPage(foundPage);
+          evictDistantPages(foundPage);
+        }
+      }
+
+      /* --- SINGLE-PAGE BOOK MODE --- */
+      async function renderSinglePage(pageNum, seq) {
+        if (!pdfDoc || seq !== loadSequence) return;
+        const safePage = Math.max(1, Math.min(totalPages, pageNum));
+        setCurrentPage(safePage);
+
+        if (singleRenderTask) {
+          try { singleRenderTask.cancel(); } catch (e) {}
+          singleRenderTask = null;
+        }
+
+        try {
+          const page = await pdfDoc.getPage(safePage);
+          if (seq !== loadSequence || !pdfDoc) return;
+
+          const containerWidth = Math.max(280, els.pdfContainer.clientWidth || window.innerWidth);
+          const unscaled = page.getViewport({ scale: 1 });
+          const cssScale = containerWidth / unscaled.width;
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const viewport = page.getViewport({ scale: cssScale * dpr });
+
+          const displayWidth = Math.round(unscaled.width * cssScale);
+          const displayHeight = Math.round(unscaled.height * cssScale);
+
+          const canvas = els.singleCanvas;
+          canvas.width = Math.floor(viewport.width);
+          canvas.height = Math.floor(viewport.height);
+          canvas.style.width = `${displayWidth}px`;
+          canvas.style.height = `${displayHeight}px`;
+
+          const ctx = canvas.getContext('2d', { alpha: false });
+          const task = page.render({ canvasContext: ctx, viewport });
+          singleRenderTask = task;
+
+          await task.promise;
+          singleRenderTask = null;
+          els.readerBody.scrollTop = 0;
+        } catch (err) {
+          singleRenderTask = null;
+        }
+      }
+
+      function mountSingleMode(targetPage, seq) {
+        cancelAllRenders();
+        els.pdfStack.replaceChildren();
+        els.pdfStack.style.display = 'none';
+        els.singleStage.classList.add('active');
+        renderSinglePage(targetPage, seq);
+      }
+
+      function rerenderCurrentLayout() {
+        if (!pdfDoc) return;
+        const seq = loadSequence;
+        if (currentReadMode === 'single') {
+          mountSingleMode(currentPage, seq);
+        } else {
+          mountVerticalMode(currentPage, seq);
+        }
+      }
+
+      /* ================= READER OPEN / CLOSE / SERIES ================= */
       function computeSeriesForBook(book) {
         const sameCategory = books
           .filter((b) => b.category === book.category)
@@ -1456,7 +1878,7 @@
 
       function updateChapterNav() {
         if (currentSeries.length > 1 && currentSeriesIndex >= 0) {
-          els.chapterNavGroup.style.display = 'flex';
+          els.chapterNavGroup.style.display = 'inline-flex';
           els.btnPrevChapter.disabled = currentSeriesIndex <= 0;
           els.btnNextChapter.disabled = currentSeriesIndex >= currentSeries.length - 1;
           els.chapterPositionText.textContent = `${currentSeriesIndex + 1} / ${currentSeries.length}`;
@@ -1465,8 +1887,9 @@
         }
       }
 
-      function openReader(book) {
-        if (!book || !book.embedUrl) return;
+      async function openReader(book) {
+        if (!book || !book.streamUrl) return;
+        const seq = ++loadSequence;
         currentBook = book;
 
         const { series, index } = computeSeriesForBook(book);
@@ -1475,14 +1898,9 @@
 
         els.readerTitle.textContent = book.title;
         els.readerTitle.title = book.title;
-        els.readerOpenTab.href = book.embedUrl;
-
         els.notesTextarea.value = getNoteForBook(book);
         els.notesSaveStatus.textContent = 'Tự động lưu';
-
-        els.readerLoading.classList.remove('hidden');
-        els.readerFrame.src = book.embedUrl;
-
+        els.pageIndicatorText.textContent = 'Đang mở...';
         updateChapterNav();
 
         document.body.classList.add('reading-active');
@@ -1493,17 +1911,68 @@
         try {
           window.history.replaceState(null, '', `${window.location.pathname}?book=${encodeURIComponent(book.id)}`);
         } catch (e) {}
+
+        await destroyCurrentPdf();
+        if (seq !== loadSequence) return;
+
+        if (!window.pdfjsLib) {
+          setReaderOverlay('Không thể tải thư viện PDF.js từ CDN. Hãy kiểm tra kết nối mạng.', true);
+          return;
+        }
+
+        ensurePdfWorker();
+        setReaderOverlay('Đang kết nối luồng PDF...');
+
+        try {
+          pdfLoadingTask = window.pdfjsLib.getDocument({
+            url: book.streamUrl,
+            disableAutoFetch: true,
+            disableStream: false,
+            rangeChunkSize: 65536,
+            cMapUrl: `${PDFJS_CDN_BASE}/cmaps/`,
+            cMapPacked: true,
+          });
+
+          const loadedDoc = await pdfLoadingTask.promise;
+          if (seq !== loadSequence) {
+            try { await loadedDoc.destroy(); } catch (e) {}
+            return;
+          }
+
+          pdfDoc = loadedDoc;
+          totalPages = pdfDoc.numPages;
+          const resumePage = Math.min(totalPages, getSavedPage(book.id));
+          currentPage = resumePage;
+          updatePageIndicators();
+          setReaderOverlay('');
+
+          if (currentReadMode === 'single') {
+            mountSingleMode(resumePage, seq);
+          } else {
+            mountVerticalMode(resumePage, seq);
+          }
+        } catch (err) {
+          if (seq !== loadSequence) return;
+          setReaderOverlay(
+            `Không thể mở file PDF (${err && err.message ? err.message : 'Lỗi kết nối / CORS GCS'}).`,
+            true
+          );
+        }
       }
 
-      function closeReader() {
+      async function closeReader() {
+        loadSequence++;
         document.body.classList.remove('reading-active');
         els.readerView.classList.remove('zen-mode');
         els.floatingNotes.classList.remove('open');
-        els.readerFrame.src = 'about:blank';
-        els.readerLoading.classList.add('hidden');
+        setReaderOverlay('');
+        await destroyCurrentPdf();
+
         currentBook = null;
         currentSeries = [];
         currentSeriesIndex = -1;
+        renderRecentBooks();
+        renderBooks();
 
         try {
           if (window.location.search.includes('book=')) {
@@ -1519,6 +1988,13 @@
         openReader(currentSeries[targetIdx]);
       }
 
+      function navigateSinglePage(delta) {
+        if (currentReadMode !== 'single' || !pdfDoc) return;
+        const next = currentPage + delta;
+        if (next < 1 || next > totalPages) return;
+        renderSinglePage(next, loadSequence);
+      }
+
       async function shareCurrentBook() {
         if (!currentBook) return;
         const shareUrl = `${window.location.origin}${window.location.pathname}?book=${encodeURIComponent(currentBook.id)}`;
@@ -1532,30 +2008,91 @@
         window.prompt('Sao chép đường dẫn sách bên dưới:', shareUrl);
       }
 
-      /* ================= LIVE SYNC DATA LOADING ================= */
+      /* ================= GCS CATALOG FETCHING ================= */
+      async function fetchAllGcsObjects(bucketName) {
+        const allItems = [];
+        let pageToken = '';
+        const cacheBuster = Date.now();
+
+        do {
+          const params = new URLSearchParams({ t: String(cacheBuster) });
+          if (pageToken) params.set('pageToken', pageToken);
+          const url = `https://storage.googleapis.com/storage/v1/b/${encodeURIComponent(bucketName)}/o?${params.toString()}`;
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) throw new Error(`GCS HTTP ${res.status}`);
+          const data = await res.json();
+          if (Array.isArray(data.items)) {
+            allItems.push(...data.items);
+          }
+          pageToken = data.nextPageToken || '';
+        } while (pageToken);
+
+        return parseGcsItems(allItems, bucketName);
+      }
+
       function handleDeepLink() {
         const params = new URLSearchParams(window.location.search);
         const targetId = params.get('book');
         if (!targetId) return;
-        const match = books.find((b) => String(b.id) === String(targetId));
+        const match = books.find((b) => b.id === targetId);
         if (match) openReader(match);
       }
 
-      async function fetchCatalogFromSource() {
-        const url = `${CATALOG_ENDPOINT}?t=${Date.now()}`;
-        const res = await fetch(url, { cache: 'no-store', redirect: 'follow' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
+      async function loadCatalog() {
+        if (!isBucketConfigured()) {
+          setStatus('Chưa cấu hình tên Bucket Google Cloud Storage (GCS_BUCKET_NAME) trong index.html.');
+          books = [];
+          renderRecentBooks();
+          renderCategories();
+          renderBooks();
+          return;
+        }
 
-        if (Array.isArray(data)) return normalizeBookList(data);
-        if (data && data.ok === false) throw new Error(data.error || 'Không thể tải mục lục');
-        if (data && Array.isArray(data.files)) return normalizeBookList(data.files);
-        throw new Error('Định dạng dữ liệu mục lục không hợp lệ.');
+        let hadCache = false;
+        try {
+          const cachedRaw = sessionStorage.getItem(SESSION_CATALOG);
+          if (cachedRaw) {
+            const parsed = JSON.parse(cachedRaw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              books = parsed;
+              hadCache = true;
+              renderRecentBooks();
+              renderCategories();
+              renderBooks();
+              handleDeepLink();
+            }
+          }
+        } catch (e) {}
+
+        if (!hadCache) {
+          setStatus('Đang cập nhật mục lục từ Google Cloud Storage...');
+        }
+
+        try {
+          const fresh = await fetchAllGcsObjects(GCS_BUCKET_NAME.trim());
+          books = fresh;
+          try {
+            sessionStorage.setItem(SESSION_CATALOG, JSON.stringify(books));
+          } catch (e) {}
+          setStatus('');
+          renderRecentBooks();
+          renderCategories();
+          renderBooks();
+          if (!hadCache) handleDeepLink();
+        } catch (err) {
+          if (!hadCache) {
+            setStatus(`Không thể tải mục lục GCS: ${err.message}`, true);
+            books = [];
+            renderRecentBooks();
+            renderCategories();
+            renderBooks();
+          }
+        }
       }
 
       function clearLocalUserData() {
         const confirmed = window.confirm(
-          'Xóa toàn bộ lịch sử đã đọc, danh sách đọc tiếp, sách đã lưu và ghi chú cá nhân trên trình duyệt này?'
+          'Xóa toàn bộ lịch sử đã đọc, vị trí trang đang đọc, sách đã lưu và ghi chú cá nhân trên trình duyệt này?'
         );
         if (!confirmed) return;
 
@@ -1564,6 +2101,7 @@
           localStorage.removeItem(STORAGE_NOTES);
           localStorage.removeItem(STORAGE_FAVORITES);
           localStorage.removeItem(STORAGE_READ);
+          localStorage.removeItem(STORAGE_PAGES);
           sessionStorage.removeItem(SESSION_CATALOG);
         } catch (e) {}
 
@@ -1574,59 +2112,11 @@
         showToast('Đã xóa sạch dữ liệu đọc và ghi chú trên trình duyệt này.');
       }
 
-      async function loadCatalog() {
-        let hadSessionCache = false;
-        try {
-          const cachedRaw = sessionStorage.getItem(SESSION_CATALOG);
-          if (cachedRaw) {
-            const cached = JSON.parse(cachedRaw);
-            if (Array.isArray(cached) && cached.length > 0) {
-              books = cached;
-              hadSessionCache = true;
-              renderRecentBooks();
-              renderCategories();
-              renderBooks();
-              handleDeepLink();
-            }
-          }
-        } catch (e) {}
-
-        if (!hadSessionCache) {
-          setStatus('Đang cập nhật mục lục từ thư viện...');
-        }
-
-        try {
-          const freshBooks = await fetchCatalogFromSource();
-          books = freshBooks;
-          try {
-            sessionStorage.setItem(SESSION_CATALOG, JSON.stringify(books));
-          } catch (e) {}
-
-          setStatus('');
-          renderRecentBooks();
-          renderCategories();
-          renderBooks();
-
-          if (!hadSessionCache) {
-            handleDeepLink();
-          }
-        } catch (err) {
-          if (!hadSessionCache) {
-            setStatus(`Không thể tải mục lục: ${err.message}`, true);
-            books = [];
-            renderRecentBooks();
-            renderCategories();
-            renderBooks();
-          }
-        }
-      }
-
       /* ================= EVENTS & KEYBOARD SHORTCUTS ================= */
       els.btnToggleTheme.addEventListener('click', () => {
         const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
         const nextTheme = isDark ? 'light' : 'dark';
         applyTheme(nextTheme);
-        // Sync reader tint automatically if user has not manually chosen warm tint
         try {
           if (!localStorage.getItem(STORAGE_READER_TINT)) {
             applyReaderTint(nextTheme, false);
@@ -1651,20 +2141,44 @@
         renderBooks();
       });
 
-      els.btnBackToList.addEventListener('click', closeReader);
       els.btnClearLocalData.addEventListener('click', clearLocalUserData);
+
+      els.btnBackToList.addEventListener('click', closeReader);
       els.btnCollapseBar.addEventListener('click', () => els.readerView.classList.add('zen-mode'));
       els.btnShowBar.addEventListener('click', () => els.readerView.classList.remove('zen-mode'));
-      els.btnCycleTint.addEventListener('click', cycleReaderTint);
-      els.btnCycleWidth.addEventListener('click', cycleReaderWidth);
       els.btnShareBook.addEventListener('click', shareCurrentBook);
       els.btnPrevChapter.addEventListener('click', () => navigateChapter(-1));
       els.btnNextChapter.addEventListener('click', () => navigateChapter(1));
 
-      els.readerFrame.addEventListener('load', () => {
-        if (currentBook) {
-          els.readerLoading.classList.add('hidden');
-        }
+      els.btnToggleReadMode.addEventListener('click', () => {
+        applyReadMode(currentReadMode === 'vertical' ? 'single' : 'vertical', true);
+      });
+
+      els.btnCycleTint.addEventListener('click', () => {
+        const next = TINT_ORDER[(TINT_ORDER.indexOf(currentTint) + 1) % TINT_ORDER.length];
+        applyReaderTint(next, true);
+      });
+
+      els.btnCycleWidth.addEventListener('click', () => {
+        const next = WIDTH_ORDER[(WIDTH_ORDER.indexOf(currentWidth) + 1) % WIDTH_ORDER.length];
+        applyReaderWidth(next, true);
+      });
+
+      els.btnPrevPage.addEventListener('click', () => navigateSinglePage(-1));
+      els.btnNextPage.addEventListener('click', () => navigateSinglePage(1));
+      els.tapPrevPage.addEventListener('click', () => navigateSinglePage(-1));
+      els.tapNextPage.addEventListener('click', () => navigateSinglePage(1));
+
+      els.readerBody.addEventListener('scroll', () => {
+        if (currentReadMode !== 'vertical') return;
+        clearTimeout(scrollSaveTimer);
+        scrollSaveTimer = setTimeout(detectVisibleVerticalPage, 120);
+      }, { passive: true });
+
+      window.addEventListener('resize', () => {
+        if (!pdfDoc || !document.body.classList.contains('reading-active')) return;
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(rerenderCurrentLayout, 220);
       });
 
       els.btnToggleNotes.addEventListener('click', () => {
@@ -1711,12 +2225,19 @@
         } else if (e.altKey && e.key === 'ArrowRight') {
           e.preventDefault();
           navigateChapter(1);
+        } else if (!e.altKey && currentReadMode === 'single' && e.key === 'ArrowLeft') {
+          e.preventDefault();
+          navigateSinglePage(-1);
+        } else if (!e.altKey && currentReadMode === 'single' && e.key === 'ArrowRight') {
+          e.preventDefault();
+          navigateSinglePage(1);
         }
       });
 
       initTheme();
       initReaderTint();
       initReaderWidth();
+      initReadMode();
       loadCatalog();
     })();
   </script>
