@@ -750,7 +750,8 @@
       overflow: hidden;
     }
 
-    .pdf-page-slot canvas {
+    .pdf-page-slot canvas,
+    .pdf-page-slot img {
       display: block;
       width: 100%;
       height: auto;
@@ -1256,7 +1257,12 @@
       let verticalObserver = null;
       let activeRenderTasks = new Map();
       let renderedPages = new Set();
+      let renderedBlobUrls = new Map();
+      let renderQueueRunning = false;
+      let queuedPages = [];
+      let queuedSet = new Set();
       let singleRenderTask = null;
+      let singlePageBlobCache = new Map();
       let scrollSaveTimer = null;
       let resizeTimer = null;
       let notesSaveTimer = null;
@@ -1839,16 +1845,40 @@
         workerInitialized = true;
       }
 
+      function getOptimalDpr() {
+        const raw = window.devicePixelRatio || 1;
+        // Cap DPR to 1.5 on phones (e.g. Samsung A-series) for ~2x faster PDF rasterization with sharp text
+        return window.innerWidth <= 820 ? Math.min(raw, 1.5) : Math.min(raw, 2);
+      }
+
+      function revokeAllBlobUrls() {
+        renderedBlobUrls.forEach((url) => {
+          try { URL.revokeObjectURL(url); } catch (e) {}
+        });
+        renderedBlobUrls.clear();
+        singlePageBlobCache.forEach((entry) => {
+          if (entry && entry.url) {
+            try { URL.revokeObjectURL(entry.url); } catch (e) {}
+          }
+        });
+        singlePageBlobCache.clear();
+      }
+
       function cancelAllRenders() {
         if (verticalObserver) {
           verticalObserver.disconnect();
           verticalObserver = null;
         }
+        queuedPages = [];
+        queuedSet.clear();
+        renderQueueRunning = false;
+
         activeRenderTasks.forEach((task) => {
           try { task.cancel(); } catch (e) {}
         });
         activeRenderTasks.clear();
         renderedPages.clear();
+        revokeAllBlobUrls();
 
         if (singleRenderTask) {
           try { singleRenderTask.cancel(); } catch (e) {}
@@ -1916,8 +1946,8 @@
         const targetSlot = els.pdfStack.querySelector(`.pdf-page-slot[data-page="${safeTarget}"]`);
         if (targetSlot) {
           els.readerBody.scrollTop = targetSlot.offsetTop;
-          renderVerticalPage(safeTarget, targetSlot, loadSequence);
         }
+        enqueueWindowAround(safeTarget);
       }
 
       function promptPageJump() {
@@ -1932,37 +1962,110 @@
         jumpToPage(parsed);
       }
 
-      /* --- VERTICAL COMIC/MANGA MODE (0PX GAP + INTERSECTION OBSERVER + EVICTION) --- */
+      /* --- VERTICAL COMIC/MANGA MODE (PRIORITY QUEUE + BLOB IMG OFFLOAD + FULL PRELOAD) --- */
+      function canvasToBlobUrl(canvas) {
+        return new Promise((resolve) => {
+          if (!canvas.toBlob) {
+            resolve(null);
+            return;
+          }
+          canvas.toBlob(
+            (blob) => {
+              if (!blob) {
+                resolve(null);
+                return;
+              }
+              resolve(URL.createObjectURL(blob));
+            },
+            'image/jpeg',
+            0.88
+          );
+        });
+      }
+
       function evictDistantPages(centerPage) {
-        const KEEP_RADIUS = 5;
+        // Keep ALL pages in memory for books/chapters <= 60 pages (instant scroll everywhere!).
+        // For huge books (> 60 pages), keep a wide window of +/- 25 pages (~50 lightweight JPEG blobs ~5MB RAM).
+        if (totalPages <= 60) return;
+        const KEEP_RADIUS = 25;
         for (const p of Array.from(renderedPages)) {
           if (Math.abs(p - centerPage) <= KEEP_RADIUS) continue;
           const slot = els.pdfStack.querySelector(`.pdf-page-slot[data-page="${p}"]`);
           if (slot) {
-            const canvas = slot.querySelector('canvas');
-            if (canvas) {
-              canvas.width = 0;
-              canvas.height = 0;
-              canvas.remove();
+            const media = slot.querySelector('img, canvas');
+            if (media) {
+              if (media.tagName === 'CANVAS') {
+                media.width = 0;
+                media.height = 0;
+              }
+              media.remove();
             }
             slot.classList.remove('rendered');
           }
+          const oldUrl = renderedBlobUrls.get(p);
+          if (oldUrl) {
+            try { URL.revokeObjectURL(oldUrl); } catch (e) {}
+            renderedBlobUrls.delete(p);
+          }
           renderedPages.delete(p);
         }
+      }
+
+      function enqueuePage(pageNum, highPriority) {
+        if (!pdfDoc || pageNum < 1 || pageNum > totalPages) return;
+        if (renderedPages.has(pageNum) || activeRenderTasks.has(pageNum)) return;
+        if (queuedSet.has(pageNum)) {
+          if (highPriority) {
+            queuedPages = queuedPages.filter((p) => p !== pageNum);
+            queuedPages.unshift(pageNum);
+          }
+          return;
+        }
+        queuedSet.add(pageNum);
+        if (highPriority) {
+          queuedPages.unshift(pageNum);
+        } else {
+          queuedPages.push(pageNum);
+        }
+      }
+
+      function enqueueWindowAround(centerPage) {
+        if (!pdfDoc || totalPages <= 0) return;
+        // 1. Current page first (highest priority)
+        enqueuePage(centerPage, true);
+        // 2. Immediate next & previous pages
+        enqueuePage(centerPage + 1, false);
+        enqueuePage(centerPage - 1, false);
+        // 3. Proactive preload ahead (all pages if <= 60 pages, or 15 pages ahead for huge books)
+        const aheadLimit = totalPages <= 60 ? totalPages : Math.min(totalPages, centerPage + 15);
+        for (let p = centerPage + 2; p <= aheadLimit; p++) {
+          enqueuePage(p, false);
+        }
+        if (totalPages <= 60) {
+          for (let p = centerPage - 2; p >= 1; p--) {
+            enqueuePage(p, false);
+          }
+        } else {
+          for (let p = centerPage - 2; p >= Math.max(1, centerPage - 4); p--) {
+            enqueuePage(p, false);
+          }
+        }
+        processRenderQueue(loadSequence);
       }
 
       async function renderVerticalPage(pageNum, slot, seq) {
         if (!pdfDoc || seq !== loadSequence) return;
         if (renderedPages.has(pageNum) || activeRenderTasks.has(pageNum)) return;
 
+        let page = null;
         try {
-          const page = await pdfDoc.getPage(pageNum);
+          page = await pdfDoc.getPage(pageNum);
           if (seq !== loadSequence || !pdfDoc) return;
 
           const containerWidth = Math.max(280, els.pdfContainer.clientWidth || window.innerWidth);
           const unscaled = page.getViewport({ scale: 1 });
           const cssScale = containerWidth / unscaled.width;
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const dpr = getOptimalDpr();
           const viewport = page.getViewport({ scale: cssScale * dpr });
 
           const displayHeight = Math.round(unscaled.height * cssScale);
@@ -1971,8 +2074,6 @@
           const canvas = document.createElement('canvas');
           canvas.width = Math.floor(viewport.width);
           canvas.height = Math.floor(viewport.height);
-          canvas.style.width = '100%';
-          canvas.style.height = `${displayHeight}px`;
 
           const ctx = canvas.getContext('2d', { alpha: false });
           const task = page.render({ canvasContext: ctx, viewport });
@@ -1987,14 +2088,72 @@
             return;
           }
 
-          const oldCanvas = slot.querySelector('canvas');
-          if (oldCanvas) oldCanvas.remove();
-          slot.appendChild(canvas);
+          // Offload GPU canvas (~4MB) to lightweight JPEG Blob <img> (~100KB) for silky 60fps mobile scroll
+          const blobUrl = await canvasToBlobUrl(canvas);
+          if (seq !== loadSequence || !slot.isConnected) {
+            if (blobUrl) {
+              try { URL.revokeObjectURL(blobUrl); } catch (e) {}
+            }
+            canvas.width = 0;
+            canvas.height = 0;
+            return;
+          }
+
+          const oldMedia = slot.querySelector('img, canvas');
+          if (oldMedia) oldMedia.remove();
+
+          if (blobUrl) {
+            canvas.width = 0;
+            canvas.height = 0;
+            const img = document.createElement('img');
+            img.src = blobUrl;
+            img.alt = `Trang ${pageNum}`;
+            img.decoding = 'async';
+            img.style.width = '100%';
+            img.style.height = `${displayHeight}px`;
+            slot.appendChild(img);
+            renderedBlobUrls.set(pageNum, blobUrl);
+          } else {
+            canvas.style.width = '100%';
+            canvas.style.height = `${displayHeight}px`;
+            slot.appendChild(canvas);
+          }
+
           slot.classList.add('rendered');
           renderedPages.add(pageNum);
           evictDistantPages(currentPage);
         } catch (err) {
           activeRenderTasks.delete(pageNum);
+        } finally {
+          if (page && typeof page.cleanup === 'function') {
+            try { page.cleanup(); } catch (e) {}
+          }
+        }
+      }
+
+      async function processRenderQueue(seq) {
+        if (renderQueueRunning) return;
+        renderQueueRunning = true;
+
+        try {
+          while (queuedPages.length > 0 && seq === loadSequence && pdfDoc && currentReadMode === 'vertical') {
+            const nextPage = queuedPages.shift();
+            queuedSet.delete(nextPage);
+
+            if (renderedPages.has(nextPage) || activeRenderTasks.has(nextPage)) continue;
+            const slot = els.pdfStack.querySelector(`.pdf-page-slot[data-page="${nextPage}"]`);
+            if (!slot) continue;
+
+            await renderVerticalPage(nextPage, slot, seq);
+
+            // Yield briefly to the browser so touch scrolling stays buttery smooth on Samsung A-series
+            await new Promise((r) => setTimeout(r, 12));
+          }
+        } finally {
+          renderQueueRunning = false;
+          if (queuedPages.length > 0 && seq === loadSequence && pdfDoc && currentReadMode === 'vertical') {
+            processRenderQueue(seq);
+          }
         }
       }
 
@@ -2036,11 +2195,12 @@
             for (const entry of entries) {
               if (entry.isIntersecting) {
                 const p = parseInt(entry.target.getAttribute('data-page'), 10);
-                if (p) renderVerticalPage(p, entry.target, seq);
+                if (p) enqueuePage(p, true);
               }
             }
+            processRenderQueue(seq);
           },
-          { root: els.readerBody, rootMargin: '900px 0px' }
+          { root: els.readerBody, rootMargin: '600px 0px' }
         );
 
         const slots = els.pdfStack.querySelectorAll('.pdf-page-slot');
@@ -2052,8 +2212,8 @@
         const targetSlot = els.pdfStack.querySelector(`.pdf-page-slot[data-page="${safeTarget}"]`);
         if (targetSlot) {
           els.readerBody.scrollTop = targetSlot.offsetTop;
-          renderVerticalPage(safeTarget, targetSlot, seq);
         }
+        enqueueWindowAround(safeTarget);
       }
 
       function detectVisibleVerticalPage() {
@@ -2073,10 +2233,65 @@
         if (foundPage !== currentPage) {
           setCurrentPage(foundPage);
           evictDistantPages(foundPage);
+          enqueueWindowAround(foundPage);
         }
       }
 
-      /* --- SINGLE-PAGE BOOK MODE --- */
+      /* --- SINGLE-PAGE BOOK MODE (WITH NEXT-PAGE PRE-RENDER CACHE) --- */
+      async function preRenderSinglePage(pageNum, seq) {
+        if (!pdfDoc || seq !== loadSequence || pageNum < 1 || pageNum > totalPages) return;
+        if (singlePageBlobCache.has(pageNum)) return;
+
+        let page = null;
+        try {
+          page = await pdfDoc.getPage(pageNum);
+          if (seq !== loadSequence || !pdfDoc) return;
+
+          const containerWidth = Math.max(280, els.pdfContainer.clientWidth || window.innerWidth);
+          const unscaled = page.getViewport({ scale: 1 });
+          const cssScale = containerWidth / unscaled.width;
+          const dpr = getOptimalDpr();
+          const viewport = page.getViewport({ scale: cssScale * dpr });
+
+          const off = document.createElement('canvas');
+          off.width = Math.floor(viewport.width);
+          off.height = Math.floor(viewport.height);
+          const ctx = off.getContext('2d', { alpha: false });
+          await page.render({ canvasContext: ctx, viewport }).promise;
+
+          if (seq !== loadSequence) {
+            off.width = 0;
+            off.height = 0;
+            return;
+          }
+
+          const url = await canvasToBlobUrl(off);
+          off.width = 0;
+          off.height = 0;
+          if (!url) return;
+
+          if (singlePageBlobCache.size >= 8) {
+            const firstKey = singlePageBlobCache.keys().next().value;
+            const old = singlePageBlobCache.get(firstKey);
+            if (old && old.url) {
+              try { URL.revokeObjectURL(old.url); } catch (e) {}
+            }
+            singlePageBlobCache.delete(firstKey);
+          }
+
+          singlePageBlobCache.set(pageNum, {
+            url,
+            width: Math.round(unscaled.width * cssScale),
+            height: Math.round(unscaled.height * cssScale),
+          });
+        } catch (e) {
+        } finally {
+          if (page && typeof page.cleanup === 'function') {
+            try { page.cleanup(); } catch (e) {}
+          }
+        }
+      }
+
       async function renderSinglePage(pageNum, seq) {
         if (!pdfDoc || seq !== loadSequence) return;
         const safePage = Math.max(1, Math.min(totalPages, pageNum));
@@ -2087,15 +2302,36 @@
           singleRenderTask = null;
         }
 
+        const cached = singlePageBlobCache.get(safePage);
+        if (cached && cached.url) {
+          const img = new Image();
+          img.onload = () => {
+            if (seq !== loadSequence) return;
+            const canvas = els.singleCanvas;
+            const dpr = getOptimalDpr();
+            canvas.width = Math.floor(cached.width * dpr);
+            canvas.height = Math.floor(cached.height * dpr);
+            canvas.style.width = `${cached.width}px`;
+            canvas.style.height = `${cached.height}px`;
+            const ctx = canvas.getContext('2d', { alpha: false });
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            els.readerBody.scrollTop = 0;
+            preRenderSinglePage(safePage + 1, seq);
+          };
+          img.src = cached.url;
+          return;
+        }
+
+        let page = null;
         try {
-          const page = await pdfDoc.getPage(safePage);
+          page = await pdfDoc.getPage(safePage);
           if (seq !== loadSequence || !pdfDoc) return;
 
           const containerWidth = Math.max(280, els.pdfContainer.clientWidth || window.innerWidth);
           lastContainerWidth = containerWidth;
           const unscaled = page.getViewport({ scale: 1 });
           const cssScale = containerWidth / unscaled.width;
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const dpr = getOptimalDpr();
           const viewport = page.getViewport({ scale: cssScale * dpr });
 
           const displayWidth = Math.round(unscaled.width * cssScale);
@@ -2114,8 +2350,15 @@
           await task.promise;
           singleRenderTask = null;
           els.readerBody.scrollTop = 0;
+
+          // Preload next page in background so turning the page is instant
+          preRenderSinglePage(safePage + 1, seq);
         } catch (err) {
           singleRenderTask = null;
+        } finally {
+          if (page && typeof page.cleanup === 'function') {
+            try { page.cleanup(); } catch (e) {}
+          }
         }
       }
 
@@ -2333,6 +2576,8 @@
             data: pdfBytes,
             cMapUrl: `${PDFJS_CDN_BASE}/cmaps/`,
             cMapPacked: true,
+            useSystemFonts: true,
+            isEvalSupported: false,
           });
 
           const loadedDoc = await pdfLoadingTask.promise;
