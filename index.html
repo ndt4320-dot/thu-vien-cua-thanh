@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Thư viện của Thành</title>
   <script>
@@ -44,6 +44,7 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
 
     html, body {
@@ -54,23 +55,29 @@
       font-size: 16px;
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
+      text-size-adjust: 100%;
     }
 
     body.reading-active {
       overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    button, a, input, textarea {
+      touch-action: manipulation;
     }
 
     /* ================= HOME VIEW (MINIMALIST BLOG 720PX) ================= */
     .page {
       max-width: 720px;
       margin: 0 auto;
-      padding: 36px 20px 80px;
+      padding: calc(32px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(72px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
     }
 
     .site-header {
       border-bottom: 1px solid var(--border);
-      padding-bottom: 20px;
-      margin-bottom: 24px;
+      padding-bottom: 18px;
+      margin-bottom: 22px;
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
@@ -79,7 +86,7 @@
     }
 
     .site-title {
-      font-size: 1.7rem;
+      font-size: 1.65rem;
       font-weight: 700;
       letter-spacing: -0.02em;
       color: var(--ink);
@@ -97,13 +104,16 @@
       background: var(--bg);
       color: var(--ink);
       border: 1px solid var(--border);
-      padding: 6px 12px;
-      font-size: 0.84rem;
+      padding: 7px 13px;
+      font-size: 0.85rem;
       font-weight: 500;
       font-family: inherit;
       cursor: pointer;
       text-decoration: none;
       line-height: 1.4;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .btn:hover {
@@ -117,13 +127,13 @@
     }
 
     .btn-sm {
-      padding: 4px 10px;
+      padding: 5px 11px;
       font-size: 0.82rem;
     }
 
     .status-line {
       display: none;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       padding: 9px 12px;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -143,7 +153,7 @@
     /* Recent ("Đọc tiếp") */
     .recent-section {
       display: none;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
       padding: 14px 16px;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -206,7 +216,7 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
     }
 
     .search-row {
@@ -218,13 +228,14 @@
 
     .search-input {
       flex: 1;
-      min-width: 220px;
+      min-width: 200px;
       padding: 8px 2px;
       border: none;
       border-bottom: 1px solid var(--border);
+      border-radius: 0;
       background: transparent;
       color: var(--ink);
-      font-size: 0.95rem;
+      font-size: 16px;
       font-family: inherit;
       outline: none;
       transition: border-color 0.15s ease;
@@ -251,7 +262,7 @@
     .category-bar {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
       flex-wrap: wrap;
       flex: 1;
     }
@@ -261,10 +272,12 @@
       color: var(--muted);
       border: none;
       border-bottom: 1px solid transparent;
-      padding: 3px 0;
-      font-size: 0.84rem;
+      padding: 4px 0;
+      font-size: 0.86rem;
       font-family: inherit;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .cat-btn:hover {
@@ -282,7 +295,7 @@
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       color: var(--muted);
     }
 
@@ -291,8 +304,8 @@
       color: var(--muted);
       border: none;
       border-bottom: 1px solid transparent;
-      padding: 2px 3px;
-      font-size: 0.8rem;
+      padding: 4px 3px;
+      font-size: 0.82rem;
       font-family: inherit;
       cursor: pointer;
     }
@@ -318,7 +331,7 @@
       padding: 15px 0;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
     }
 
     .book-meta {
@@ -355,8 +368,8 @@
     .book-actions {
       display: flex;
       align-items: center;
-      gap: 12px;
-      margin-top: 2px;
+      gap: 14px;
+      margin-top: 3px;
       flex-wrap: wrap;
     }
 
@@ -364,9 +377,9 @@
       appearance: none;
       background: none;
       border: none;
-      padding: 2px 0;
+      padding: 4px 0;
       font-family: inherit;
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       color: var(--muted);
       cursor: pointer;
       text-decoration: none;
@@ -398,7 +411,7 @@
     }
 
     .site-footer {
-      margin-top: 40px;
+      margin-top: 36px;
       padding-top: 16px;
       border-top: 1px solid var(--border);
       display: flex;
@@ -406,14 +419,14 @@
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       color: var(--muted);
     }
 
     /* ================= FULLSCREEN PDF.JS STREAMING READER ================= */
     #reader-view {
       --r-bg: #ffffff;
-      --r-bar-bg: rgba(255, 255, 255, 0.9);
+      --r-bar-bg: rgba(255, 255, 255, 0.92);
       --r-surface: #fafafa;
       --r-ink: #1a1a1a;
       --r-muted: #6e6e6e;
@@ -435,7 +448,7 @@
 
     #reader-view[data-tint="warm"] {
       --r-bg: #f6f1e7;
-      --r-bar-bg: rgba(246, 241, 231, 0.92);
+      --r-bar-bg: rgba(246, 241, 231, 0.94);
       --r-surface: #efe8da;
       --r-ink: #241f1a;
       --r-muted: #6b6155;
@@ -445,7 +458,7 @@
 
     #reader-view[data-tint="dark"] {
       --r-bg: #121212;
-      --r-bar-bg: rgba(18, 18, 18, 0.9);
+      --r-bar-bg: rgba(18, 18, 18, 0.92);
       --r-surface: #1b1b1b;
       --r-ink: #e4e4e4;
       --r-muted: #9a9a9a;
@@ -457,12 +470,11 @@
       display: flex;
     }
 
-    /* Top Reader Bar (42px translucent minimal bar) */
+    /* Top Reader Bar */
     .reader-bar {
-      height: 42px;
-      min-height: 42px;
+      min-height: calc(44px + env(safe-area-inset-top));
       width: 100%;
-      padding: 0 14px;
+      padding: env(safe-area-inset-top) calc(14px + env(safe-area-inset-right)) 0 calc(14px + env(safe-area-inset-left));
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -471,17 +483,18 @@
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--r-border);
-      flex: 0 0 42px;
-      z-index: 20;
+      flex: 0 0 auto;
+      z-index: 30;
     }
 
-    #reader-view.zen-mode .reader-bar {
+    #reader-view.zen-mode .reader-bar,
+    #reader-view.zen-mode .mobile-options-drawer {
       display: none;
     }
 
     .reader-bar-left {
       min-width: 0;
-      flex: 0 1 32%;
+      flex: 1 1 auto;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -492,7 +505,7 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       color: var(--r-muted);
       white-space: nowrap;
       flex-shrink: 0;
@@ -504,13 +517,19 @@
       justify-content: flex-end;
       gap: 8px;
       white-space: nowrap;
-      overflow-x: auto;
-      scrollbar-width: none;
-      flex: 1 1 auto;
+      flex-shrink: 0;
     }
 
-    .reader-bar-right::-webkit-scrollbar {
+    .desktop-only-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mobile-only-controls {
       display: none;
+      align-items: center;
+      gap: 10px;
     }
 
     .bar-sep {
@@ -533,9 +552,9 @@
       appearance: none;
       background: none;
       border: none;
-      padding: 4px 2px;
+      padding: 6px 3px;
       font-family: inherit;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 500;
       color: var(--r-ink);
       cursor: pointer;
@@ -563,12 +582,67 @@
       color: var(--r-ink);
     }
 
+    .page-jump-btn {
+      font-variant-numeric: tabular-nums;
+      color: var(--r-muted);
+    }
+
+    /* Mobile Collapsible Settings Panel */
+    .mobile-options-drawer {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px calc(14px + env(safe-area-inset-right)) 12px calc(14px + env(safe-area-inset-left));
+      background: var(--r-surface);
+      border-bottom: 1px solid var(--r-border);
+      flex: 0 0 auto;
+      z-index: 25;
+    }
+
+    .mobile-options-drawer.open {
+      display: flex;
+    }
+
+    .mobile-opt-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: var(--r-muted);
+    }
+
+    .mobile-opt-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mobile-opt-chip {
+      appearance: none;
+      background: var(--r-bg);
+      color: var(--r-ink);
+      border: 1px solid var(--r-border);
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .mobile-opt-chip:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
     /* Zen Mode restore button */
     .zen-restore-btn {
       display: none;
       position: fixed;
-      top: 10px;
-      right: 14px;
+      top: calc(10px + env(safe-area-inset-top));
+      right: calc(12px + env(safe-area-inset-right));
       z-index: 10010;
       appearance: none;
       background: var(--r-bar-bg);
@@ -576,12 +650,12 @@
       -webkit-backdrop-filter: blur(8px);
       color: var(--r-ink);
       border: 1px solid var(--r-border);
-      padding: 4px 10px;
+      padding: 6px 12px;
       font-family: inherit;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 500;
       cursor: pointer;
-      opacity: 0.36;
+      opacity: 0.48;
       transition: opacity 0.2s ease, border-color 0.2s ease;
     }
 
@@ -610,16 +684,17 @@
       flex-direction: column;
       align-items: center;
       -webkit-overflow-scrolling: touch;
+      padding-bottom: env(safe-area-inset-bottom);
     }
 
     .reader-status-overlay {
       position: sticky;
       top: 0;
       width: 100%;
-      padding: 36px 20px;
+      padding: 40px 20px;
       text-align: center;
       color: var(--r-muted);
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       display: none;
     }
 
@@ -699,6 +774,23 @@
       display: none;
     }
 
+    /* End-of-chapter footer in vertical scroll mode (super convenient on mobile!) */
+    .vertical-chapter-end {
+      display: none;
+      width: 100%;
+      padding: 20px 16px calc(24px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--r-border);
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+    }
+
+    .vertical-chapter-end.visible {
+      display: flex;
+    }
+
     /* Single-Page Book Mode */
     .single-stage {
       width: 100%;
@@ -708,7 +800,7 @@
       align-items: center;
       justify-content: space-between;
       position: relative;
-      padding: 12px 0 20px;
+      padding: 8px 0 calc(12px + env(safe-area-inset-bottom));
     }
 
     .single-stage.active {
@@ -734,7 +826,7 @@
       position: absolute;
       top: 0;
       bottom: 0;
-      width: 22%;
+      width: 24%;
       z-index: 5;
       cursor: pointer;
     }
@@ -749,15 +841,21 @@
 
     .single-pager {
       width: 100%;
-      padding: 12px 16px 4px;
+      padding: 10px 16px 4px;
       border-top: 1px solid var(--r-border);
-      margin-top: 12px;
+      margin-top: 8px;
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 20px;
-      font-size: 0.84rem;
+      justify-content: space-between;
+      max-width: 520px;
+      gap: 12px;
+      font-size: 0.86rem;
       color: var(--r-muted);
+    }
+
+    .single-pager .r-btn {
+      padding: 8px 12px;
+      border: 1px solid var(--r-border);
     }
 
     /* Floating Note Drawer (never shrinks reader) */
@@ -810,7 +908,7 @@
       background: var(--r-bg);
       color: var(--r-ink);
       font-family: inherit;
-      font-size: 0.88rem;
+      font-size: 16px;
       line-height: 1.55;
       outline: none;
     }
@@ -818,39 +916,80 @@
     /* Toast */
     .toast-container {
       position: fixed;
-      bottom: 18px;
+      bottom: calc(18px + env(safe-area-inset-bottom));
       left: 18px;
+      right: 18px;
       z-index: 10030;
       display: flex;
       flex-direction: column;
+      align-items: flex-start;
       gap: 6px;
-      max-width: 320px;
+      pointer-events: none;
     }
 
     .toast {
-      padding: 7px 12px;
-      font-size: 0.82rem;
+      padding: 8px 12px;
+      font-size: 0.84rem;
       background: var(--btn-primary-bg);
       color: var(--btn-primary-ink);
       border: 1px solid var(--border-strong);
     }
 
-    @media (max-width: 700px) {
-      .page {
-        padding: 24px 16px 60px;
+    /* ================= MOBILE OPTIMIZATIONS (<= 820px) ================= */
+    @media (max-width: 820px) {
+      .desktop-only-controls {
+        display: none;
+      }
+      .mobile-only-controls {
+        display: inline-flex;
       }
       .reader-bar {
-        padding: 0 10px;
+        padding: env(safe-area-inset-top) 12px 0 12px;
         gap: 8px;
       }
-      .reader-bar-left {
-        max-width: 36%;
-      }
-      .r-btn {
-        font-size: 0.76rem;
+      .reader-bar-center {
+        display: none;
       }
       .reader-title {
-        font-size: 0.8rem;
+        font-size: 0.85rem;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        padding: calc(20px + env(safe-area-inset-top)) 16px calc(56px + env(safe-area-inset-bottom));
+      }
+      .site-title {
+        font-size: 1.45rem;
+      }
+      .category-bar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+        width: 100%;
+        flex-basis: 100%;
+      }
+      .category-bar::-webkit-scrollbar {
+        display: none;
+      }
+      .cat-btn {
+        padding: 6px 2px;
+      }
+      .book-item {
+        padding: 14px 0;
+      }
+      .book-actions .btn-sm {
+        padding: 7px 13px;
+        font-size: 0.84rem;
+      }
+      .book-actions .text-action {
+        padding: 7px 4px;
+      }
+      .site-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
       }
       #floating-notes {
         left: 0;
@@ -858,9 +997,10 @@
         bottom: 0;
         width: 100%;
         max-width: 100%;
-        height: 35vh;
-        height: 35dvh;
+        height: 36vh;
+        height: 36dvh;
         min-height: 210px;
+        padding-bottom: env(safe-area-inset-bottom);
         border-left: none;
         border-right: none;
         border-bottom: none;
@@ -879,7 +1019,7 @@
     <header class="site-header">
       <div>
         <h1 class="site-title">Thư viện của Thành</h1>
-        <p class="site-subtitle">Đọc truyện tranh và sách chữ PDF tốc độ cao với trình đọc tùy chỉnh, đồng bộ tự động từ Google Drive.</p>
+        <p class="site-subtitle">Đọc truyện tranh và sách chữ PDF tốc độ cao, đồng bộ tự động từ Google Drive.</p>
       </div>
       <button type="button" class="btn btn-sm" id="btnToggleTheme">Giao diện: Sáng</button>
     </header>
@@ -941,25 +1081,64 @@
           <button type="button" class="r-btn" id="btnNextChapter">Tập sau</button>
           <span class="bar-sep" aria-hidden="true">|</span>
         </span>
-        <span id="pageIndicatorText">Trang 0 / 0</span>
+        <button type="button" class="r-btn page-jump-btn" id="pageIndicatorBtn" title="Bấm để nhảy tới trang">Trang 0 / 0</button>
       </div>
 
       <div class="reader-bar-right">
-        <button type="button" class="r-btn" id="btnToggleReadMode">Cuộn dọc (Truyện tranh)</button>
-        <span class="bar-sep" aria-hidden="true">/</span>
-        <button type="button" class="r-btn r-btn-muted" id="btnCycleTint">Nền: Trắng</button>
-        <span class="bar-sep" aria-hidden="true">/</span>
-        <button type="button" class="r-btn r-btn-muted" id="btnCycleWidth">Tràn viền</button>
-        <span class="bar-sep" aria-hidden="true">/</span>
-        <button type="button" class="r-btn" id="btnToggleNotes">Ghi chú</button>
-        <span class="bar-sep" aria-hidden="true">/</span>
-        <button type="button" class="r-btn" id="btnShareBook">Sao chép link</button>
-        <span class="bar-sep" aria-hidden="true">/</span>
-        <a id="readerOpenTab" class="r-btn r-btn-muted" href="#" target="_blank" rel="noopener noreferrer">Mở Drive</a>
-        <span class="bar-sep" aria-hidden="true">/</span>
-        <button type="button" class="r-btn" id="btnCollapseBar">Ẩn thanh</button>
+        <span class="desktop-only-controls">
+          <button type="button" class="r-btn" id="btnToggleReadMode">Cuộn dọc (Truyện tranh)</button>
+          <span class="bar-sep" aria-hidden="true">/</span>
+          <button type="button" class="r-btn r-btn-muted" id="btnCycleTint">Nền: Trắng</button>
+          <span class="bar-sep" aria-hidden="true">/</span>
+          <button type="button" class="r-btn r-btn-muted" id="btnCycleWidth">Tràn viền</button>
+          <span class="bar-sep" aria-hidden="true">/</span>
+          <button type="button" class="r-btn" id="btnToggleNotes">Ghi chú</button>
+          <span class="bar-sep" aria-hidden="true">/</span>
+          <button type="button" class="r-btn" id="btnShareBook">Sao chép link</button>
+          <span class="bar-sep" aria-hidden="true">/</span>
+          <a id="readerOpenTab" class="r-btn r-btn-muted" href="#" target="_blank" rel="noopener noreferrer">Mở Drive</a>
+          <span class="bar-sep" aria-hidden="true">/</span>
+          <button type="button" class="r-btn" id="btnCollapseBar">Ẩn thanh</button>
+        </span>
+
+        <span class="mobile-only-controls">
+          <button type="button" class="r-btn page-jump-btn" id="mobilePageIndicatorBtn">0/0</button>
+          <span class="bar-sep" aria-hidden="true">/</span>
+          <button type="button" class="r-btn" id="btnMobileOptions">Tùy chỉnh</button>
+          <span class="bar-sep" aria-hidden="true">/</span>
+          <button type="button" class="r-btn" id="btnMobileZen">Ẩn</button>
+        </span>
       </div>
     </header>
+
+    <!-- Mobile Expandable Settings Drawer -->
+    <div class="mobile-options-drawer" id="mobileOptionsDrawer">
+      <div class="mobile-opt-row" id="mobileChapterRow" style="display: none;">
+        <span id="mobileChapterPos">Tập 1 / 1</span>
+        <div class="mobile-opt-actions">
+          <button type="button" class="mobile-opt-chip" id="btnMobilePrevChapter">Tập trước</button>
+          <button type="button" class="mobile-opt-chip" id="btnMobileNextChapter">Tập sau</button>
+        </div>
+      </div>
+
+      <div class="mobile-opt-row">
+        <span>Chế độ &amp; Ánh sáng</span>
+        <div class="mobile-opt-actions">
+          <button type="button" class="mobile-opt-chip" id="btnMobileReadMode">Cuộn dọc (Truyện tranh)</button>
+          <button type="button" class="mobile-opt-chip" id="btnMobileTint">Nền: Trắng</button>
+        </div>
+      </div>
+
+      <div class="mobile-opt-row">
+        <span>Khổ &amp; Tiện ích</span>
+        <div class="mobile-opt-actions">
+          <button type="button" class="mobile-opt-chip" id="btnMobileWidth">Tràn viền</button>
+          <button type="button" class="mobile-opt-chip" id="btnMobileNotes">Ghi chú</button>
+          <button type="button" class="mobile-opt-chip" id="btnMobileShare">Sao chép link</button>
+          <a id="mobileOpenDrive" class="mobile-opt-chip" href="#" target="_blank" rel="noopener noreferrer">Mở Drive</a>
+        </div>
+      </div>
+    </div>
 
     <div id="reader-body">
       <div class="reader-status-overlay" id="readerStatusOverlay">Đang tải dữ liệu PDF...</div>
@@ -967,6 +1146,13 @@
       <div class="pdf-container" id="pdfContainer" data-width="full">
         <!-- Vertical Comic/Manga Mode -->
         <div class="pdf-stack" id="pdfStack"></div>
+
+        <!-- Bottom Chapter Nav for Vertical Mode -->
+        <div class="vertical-chapter-end" id="verticalChapterEnd">
+          <button type="button" class="btn btn-sm" id="btnEndPrevChapter">Tập trước</button>
+          <button type="button" class="btn btn-sm" id="btnEndBackList">Về mục lục</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnEndNextChapter">Đọc tập tiếp theo</button>
+        </div>
 
         <!-- Single-Page Book Mode -->
         <div class="single-stage" id="singleStage">
@@ -1065,6 +1251,7 @@
       let totalPages = 0;
       let currentPage = 1;
       let loadSequence = 0;
+      let lastContainerWidth = 0;
 
       let verticalObserver = null;
       let activeRenderTasks = new Map();
@@ -1074,6 +1261,8 @@
       let resizeTimer = null;
       let notesSaveTimer = null;
       let workerInitialized = false;
+      let touchStartX = 0;
+      let touchStartY = 0;
 
       const els = {
         btnToggleTheme: document.getElementById('btnToggleTheme'),
@@ -1095,7 +1284,7 @@
         btnPrevChapter: document.getElementById('btnPrevChapter'),
         chapterPositionText: document.getElementById('chapterPositionText'),
         btnNextChapter: document.getElementById('btnNextChapter'),
-        pageIndicatorText: document.getElementById('pageIndicatorText'),
+        pageIndicatorBtn: document.getElementById('pageIndicatorBtn'),
         btnToggleReadMode: document.getElementById('btnToggleReadMode'),
         btnCycleTint: document.getElementById('btnCycleTint'),
         btnCycleWidth: document.getElementById('btnCycleWidth'),
@@ -1104,10 +1293,30 @@
         readerOpenTab: document.getElementById('readerOpenTab'),
         btnCollapseBar: document.getElementById('btnCollapseBar'),
 
+        mobilePageIndicatorBtn: document.getElementById('mobilePageIndicatorBtn'),
+        btnMobileOptions: document.getElementById('btnMobileOptions'),
+        btnMobileZen: document.getElementById('btnMobileZen'),
+        mobileOptionsDrawer: document.getElementById('mobileOptionsDrawer'),
+        mobileChapterRow: document.getElementById('mobileChapterRow'),
+        mobileChapterPos: document.getElementById('mobileChapterPos'),
+        btnMobilePrevChapter: document.getElementById('btnMobilePrevChapter'),
+        btnMobileNextChapter: document.getElementById('btnMobileNextChapter'),
+        btnMobileReadMode: document.getElementById('btnMobileReadMode'),
+        btnMobileTint: document.getElementById('btnMobileTint'),
+        btnMobileWidth: document.getElementById('btnMobileWidth'),
+        btnMobileNotes: document.getElementById('btnMobileNotes'),
+        btnMobileShare: document.getElementById('btnMobileShare'),
+        mobileOpenDrive: document.getElementById('mobileOpenDrive'),
+
         readerBody: document.getElementById('reader-body'),
         readerStatusOverlay: document.getElementById('readerStatusOverlay'),
         pdfContainer: document.getElementById('pdfContainer'),
         pdfStack: document.getElementById('pdfStack'),
+        verticalChapterEnd: document.getElementById('verticalChapterEnd'),
+        btnEndPrevChapter: document.getElementById('btnEndPrevChapter'),
+        btnEndBackList: document.getElementById('btnEndBackList'),
+        btnEndNextChapter: document.getElementById('btnEndNextChapter'),
+
         singleStage: document.getElementById('singleStage'),
         singleCanvasWrap: document.getElementById('singleCanvasWrap'),
         singleCanvas: document.getElementById('singleCanvas'),
@@ -1336,6 +1545,7 @@
         currentTint = safe;
         els.readerView.setAttribute('data-tint', safe);
         els.btnCycleTint.textContent = TINT_LABELS[safe];
+        els.btnMobileTint.textContent = TINT_LABELS[safe];
         if (persist) {
           try {
             localStorage.setItem(STORAGE_READER_TINT, safe);
@@ -1361,6 +1571,7 @@
         currentWidth = safe;
         els.pdfContainer.setAttribute('data-width', safe);
         els.btnCycleWidth.textContent = WIDTH_LABELS[safe];
+        els.btnMobileWidth.textContent = `Khổ: ${WIDTH_LABELS[safe]}`;
         if (persist) {
           try {
             localStorage.setItem(STORAGE_READER_WIDTH, safe);
@@ -1384,6 +1595,7 @@
         const safe = mode === 'single' ? 'single' : 'vertical';
         currentReadMode = safe;
         els.btnToggleReadMode.textContent = MODE_LABELS[safe];
+        els.btnMobileReadMode.textContent = MODE_LABELS[safe];
         if (persist) {
           try {
             localStorage.setItem(STORAGE_READ_MODE, safe);
@@ -1651,6 +1863,7 @@
         }
         cancelAllRenders();
         els.pdfStack.replaceChildren();
+        els.verticalChapterEnd.classList.remove('visible');
         els.singleStage.classList.remove('active');
 
         const ctx = els.singleCanvas.getContext('2d');
@@ -1672,7 +1885,9 @@
 
       function updatePageIndicators() {
         const text = totalPages > 0 ? `Trang ${currentPage} / ${totalPages}` : 'Trang 0 / 0';
-        els.pageIndicatorText.textContent = text;
+        const shortText = totalPages > 0 ? `${currentPage}/${totalPages}` : '0/0';
+        els.pageIndicatorBtn.textContent = text;
+        els.mobilePageIndicatorBtn.textContent = shortText;
         els.singlePageText.textContent = text;
         els.btnPrevPage.disabled = currentPage <= 1;
         els.btnNextPage.disabled = currentPage >= totalPages;
@@ -1681,13 +1896,40 @@
       function setCurrentPage(pageNum) {
         if (totalPages <= 0) return;
         const clamped = Math.max(1, Math.min(totalPages, pageNum));
-        if (clamped !== currentPage || els.pageIndicatorText.textContent === 'Trang 0 / 0') {
+        if (clamped !== currentPage || els.pageIndicatorBtn.textContent === 'Trang 0 / 0') {
           currentPage = clamped;
           updatePageIndicators();
           if (currentBook) {
             savePageProgress(currentBook.id, currentPage);
           }
         }
+      }
+
+      function jumpToPage(pageNum) {
+        if (!pdfDoc || totalPages <= 0) return;
+        const safeTarget = Math.max(1, Math.min(totalPages, pageNum));
+        if (currentReadMode === 'single') {
+          renderSinglePage(safeTarget, loadSequence);
+          return;
+        }
+        setCurrentPage(safeTarget);
+        const targetSlot = els.pdfStack.querySelector(`.pdf-page-slot[data-page="${safeTarget}"]`);
+        if (targetSlot) {
+          els.readerBody.scrollTop = targetSlot.offsetTop;
+          renderVerticalPage(safeTarget, targetSlot, loadSequence);
+        }
+      }
+
+      function promptPageJump() {
+        if (!pdfDoc || totalPages <= 0) return;
+        const raw = window.prompt(`Nhập số trang muốn chuyển tới (1 - ${totalPages}):`, String(currentPage));
+        if (raw === null) return;
+        const parsed = parseInt(raw.trim(), 10);
+        if (!Number.isFinite(parsed) || parsed < 1 || parsed > totalPages) {
+          showToast(`Số trang phải từ 1 đến ${totalPages}.`);
+          return;
+        }
+        jumpToPage(parsed);
       }
 
       /* --- VERTICAL COMIC/MANGA MODE (0PX GAP + INTERSECTION OBSERVER + EVICTION) --- */
@@ -1764,11 +2006,11 @@
 
         if (!pdfDoc || totalPages <= 0) return;
 
-        // Estimate aspect ratio from Page 1 for accurate initial scroll positioning
         const firstPage = await pdfDoc.getPage(1);
         if (seq !== loadSequence) return;
         const vp1 = firstPage.getViewport({ scale: 1 });
         const containerWidth = Math.max(280, els.pdfContainer.clientWidth || window.innerWidth);
+        lastContainerWidth = containerWidth;
         const estHeight = Math.max(300, Math.round((vp1.height / vp1.width) * containerWidth));
 
         const frag = document.createDocumentFragment();
@@ -1785,6 +2027,8 @@
           frag.appendChild(slot);
         }
         els.pdfStack.appendChild(frag);
+
+        els.verticalChapterEnd.classList.toggle('visible', currentSeries.length > 1);
 
         verticalObserver = new IntersectionObserver(
           (entries) => {
@@ -1848,6 +2092,7 @@
           if (seq !== loadSequence || !pdfDoc) return;
 
           const containerWidth = Math.max(280, els.pdfContainer.clientWidth || window.innerWidth);
+          lastContainerWidth = containerWidth;
           const unscaled = page.getViewport({ scale: 1 });
           const cssScale = containerWidth / unscaled.width;
           const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1878,6 +2123,7 @@
         cancelAllRenders();
         els.pdfStack.replaceChildren();
         els.pdfStack.style.display = 'none';
+        els.verticalChapterEnd.classList.remove('visible');
         els.singleStage.classList.add('active');
         renderSinglePage(targetPage, seq);
       }
@@ -1902,13 +2148,27 @@
       }
 
       function updateChapterNav() {
-        if (currentSeries.length > 1 && currentSeriesIndex >= 0) {
+        const hasSeries = currentSeries.length > 1 && currentSeriesIndex >= 0;
+        const atStart = currentSeriesIndex <= 0;
+        const atEnd = currentSeriesIndex >= currentSeries.length - 1;
+        const posLabel = `${currentSeriesIndex + 1} / ${currentSeries.length}`;
+
+        if (hasSeries) {
           els.chapterNavGroup.style.display = 'inline-flex';
-          els.btnPrevChapter.disabled = currentSeriesIndex <= 0;
-          els.btnNextChapter.disabled = currentSeriesIndex >= currentSeries.length - 1;
-          els.chapterPositionText.textContent = `${currentSeriesIndex + 1} / ${currentSeries.length}`;
+          els.btnPrevChapter.disabled = atStart;
+          els.btnNextChapter.disabled = atEnd;
+          els.chapterPositionText.textContent = posLabel;
+
+          els.mobileChapterRow.style.display = 'flex';
+          els.mobileChapterPos.textContent = `Tập ${posLabel}`;
+          els.btnMobilePrevChapter.disabled = atStart;
+          els.btnMobileNextChapter.disabled = atEnd;
+
+          els.btnEndPrevChapter.disabled = atStart;
+          els.btnEndNextChapter.disabled = atEnd;
         } else {
           els.chapterNavGroup.style.display = 'none';
+          els.mobileChapterRow.style.display = 'none';
         }
       }
 
@@ -1933,7 +2193,6 @@
         if (!('caches' in window) || !bytes || !bytes.byteLength) return;
         try {
           const cache = await caches.open(PDF_CACHE_NAME);
-          // Keep at most 4 cached PDFs to stay light on mobile storage
           const keys = await cache.keys();
           if (keys.length >= 4) {
             await cache.delete(keys[0]);
@@ -2037,9 +2296,12 @@
         els.readerTitle.textContent = book.title;
         els.readerTitle.title = book.title;
         els.readerOpenTab.href = book.drivePreviewUrl;
+        els.mobileOpenDrive.href = book.drivePreviewUrl;
         els.notesTextarea.value = getNoteForBook(book);
         els.notesSaveStatus.textContent = 'Tự động lưu';
-        els.pageIndicatorText.textContent = 'Đang mở...';
+        els.pageIndicatorBtn.textContent = 'Đang mở...';
+        els.mobilePageIndicatorBtn.textContent = '...';
+        els.mobileOptionsDrawer.classList.remove('open');
         updateChapterNav();
 
         document.body.classList.add('reading-active');
@@ -2095,7 +2357,7 @@
           if (seq !== loadSequence) return;
           if (err && err.name === 'AbortError') return;
           setReaderOverlay(
-            `Không thể mở file PDF (${err && err.message ? err.message : 'Lỗi kết nối'}). Bạn có thể bấm "Mở Drive" ở góc trên phải.`,
+            `Không thể mở file PDF (${err && err.message ? err.message : 'Lỗi kết nối'}). Bạn có thể bấm "Mở Drive" trong phần Tùy chỉnh.`,
             true
           );
         }
@@ -2105,6 +2367,7 @@
         loadSequence++;
         document.body.classList.remove('reading-active');
         els.readerView.classList.remove('zen-mode');
+        els.mobileOptionsDrawer.classList.remove('open');
         els.floatingNotes.classList.remove('open');
         setReaderOverlay('');
         await destroyCurrentPdf();
@@ -2270,30 +2533,71 @@
       els.btnClearLocalData.addEventListener('click', clearLocalUserData);
 
       els.btnBackToList.addEventListener('click', closeReader);
+      els.btnEndBackList.addEventListener('click', closeReader);
       els.btnCollapseBar.addEventListener('click', () => els.readerView.classList.add('zen-mode'));
+      els.btnMobileZen.addEventListener('click', () => {
+        els.mobileOptionsDrawer.classList.remove('open');
+        els.readerView.classList.add('zen-mode');
+      });
       els.btnShowBar.addEventListener('click', () => els.readerView.classList.remove('zen-mode'));
+      els.btnMobileOptions.addEventListener('click', () => {
+        els.mobileOptionsDrawer.classList.toggle('open');
+      });
+
+      els.pageIndicatorBtn.addEventListener('click', promptPageJump);
+      els.mobilePageIndicatorBtn.addEventListener('click', promptPageJump);
+
       els.btnShareBook.addEventListener('click', shareCurrentBook);
+      els.btnMobileShare.addEventListener('click', shareCurrentBook);
+
       els.btnPrevChapter.addEventListener('click', () => navigateChapter(-1));
       els.btnNextChapter.addEventListener('click', () => navigateChapter(1));
+      els.btnMobilePrevChapter.addEventListener('click', () => navigateChapter(-1));
+      els.btnMobileNextChapter.addEventListener('click', () => navigateChapter(1));
+      els.btnEndPrevChapter.addEventListener('click', () => navigateChapter(-1));
+      els.btnEndNextChapter.addEventListener('click', () => navigateChapter(1));
 
-      els.btnToggleReadMode.addEventListener('click', () => {
+      function toggleReadModeHandler() {
         applyReadMode(currentReadMode === 'vertical' ? 'single' : 'vertical', true);
-      });
+      }
+      els.btnToggleReadMode.addEventListener('click', toggleReadModeHandler);
+      els.btnMobileReadMode.addEventListener('click', toggleReadModeHandler);
 
-      els.btnCycleTint.addEventListener('click', () => {
+      function cycleTintHandler() {
         const next = TINT_ORDER[(TINT_ORDER.indexOf(currentTint) + 1) % TINT_ORDER.length];
         applyReaderTint(next, true);
-      });
+      }
+      els.btnCycleTint.addEventListener('click', cycleTintHandler);
+      els.btnMobileTint.addEventListener('click', cycleTintHandler);
 
-      els.btnCycleWidth.addEventListener('click', () => {
+      function cycleWidthHandler() {
         const next = WIDTH_ORDER[(WIDTH_ORDER.indexOf(currentWidth) + 1) % WIDTH_ORDER.length];
         applyReaderWidth(next, true);
-      });
+      }
+      els.btnCycleWidth.addEventListener('click', cycleWidthHandler);
+      els.btnMobileWidth.addEventListener('click', cycleWidthHandler);
 
       els.btnPrevPage.addEventListener('click', () => navigateSinglePage(-1));
       els.btnNextPage.addEventListener('click', () => navigateSinglePage(1));
       els.tapPrevPage.addEventListener('click', () => navigateSinglePage(-1));
       els.tapNextPage.addEventListener('click', () => navigateSinglePage(1));
+
+      // Swipe Left/Right on Mobile in Single-Page Mode
+      els.singleStage.addEventListener('touchstart', (e) => {
+        if (!e.touches || e.touches.length !== 1) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+
+      els.singleStage.addEventListener('touchend', (e) => {
+        if (currentReadMode !== 'single' || !e.changedTouches || e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          if (dx < 0) navigateSinglePage(1);
+          else navigateSinglePage(-1);
+        }
+      }, { passive: true });
 
       els.readerBody.addEventListener('scroll', () => {
         if (currentReadMode !== 'vertical') return;
@@ -2301,16 +2605,22 @@
         scrollSaveTimer = setTimeout(detectVisibleVerticalPage, 120);
       }, { passive: true });
 
+      // Only re-render PDF layout when container WIDTH actually changes (prevents mobile address-bar scroll flicker)
       window.addEventListener('resize', () => {
         if (!pdfDoc || !document.body.classList.contains('reading-active')) return;
+        const currentWidthPx = els.pdfContainer.clientWidth || window.innerWidth;
+        if (Math.abs(currentWidthPx - lastContainerWidth) <= 2) return;
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(rerenderCurrentLayout, 220);
       });
 
-      els.btnToggleNotes.addEventListener('click', () => {
+      function toggleNotesHandler() {
+        els.mobileOptionsDrawer.classList.remove('open');
         const isOpen = els.floatingNotes.classList.toggle('open');
         if (isOpen) els.notesTextarea.focus();
-      });
+      }
+      els.btnToggleNotes.addEventListener('click', toggleNotesHandler);
+      els.btnMobileNotes.addEventListener('click', toggleNotesHandler);
 
       els.btnCloseNotes.addEventListener('click', () => {
         els.floatingNotes.classList.remove('open');
